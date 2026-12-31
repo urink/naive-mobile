@@ -117,8 +117,9 @@ async function copyCode() {
             <h1>熟悉的 Naive。<br /><span class="green-text">为触控而生。</span></h1>
             <p class="page-description">基于 Vue 3、Naive UI 与 @lucide/vue 的移动端组件库。保持熟悉的 API 和视觉语言，补齐移动端布局与触控体验。</p>
             <div class="feature-grid"><div><Smartphone /><h3>移动优先</h3><p>44px 触控目标与安全区适配</p></div><div><Layers /><h3>同一套主题</h3><p>复用 NConfigProvider 的主题配置</p></div><div><Code /><h3>类型友好</h3><p>ESM、TypeScript 声明、按需导入</p></div></div>
+            <h2>安装</h2><pre class="code-block">pnpm add naive-mobile naive-ui vue</pre>
             <h2>本地开发</h2><pre class="code-block">{{ installCode }}</pre>
-            <p class="page-description">组件包尚未发布到 npm。当前通过 workspace 引用，构建产物位于 packages/mobile/dist；可在包目录执行 pnpm pack 生成本地安装包。</p>
+            <p class="page-description">文档站通过 workspace 引用组件源码，组件包构建产物位于 packages/mobile/dist；可在包目录执行 pnpm pack 生成本地安装包。</p>
             <h2>在应用中使用</h2>
           </template>
 
@@ -137,7 +138,7 @@ async function copyCode() {
               <section><NmTag type="success">阶段 01 · 已完成</NmTag><h2>主题、基础、导航与表单</h2><p>18 个真实组件、交互文档、类型声明与自动化测试。</p></section>
               <section><NmTag type="success">阶段 02 · 已完成</NmTag><h2>反馈与浮层</h2><p>Popup、ActionSheet、Toast、ToastProvider、Dialog 与 useToast；焦点管理、滚动锁定、异步确认与退出交互。</p></section>
               <section><NmTag type="success">阶段 03 · 已完成</NmTag><h2>高级选择与手势</h2><p>Picker 滚动选择、DatePicker 日期联动、Calendar 单选/范围与 Swipe 触控轮播。</p></section>
-              <section><NmTag type="success">阶段 04 · 当前交付</NmTag><h2>数据与上传</h2><p>PullRefresh 顶部刷新、InfiniteList 自动/手动加载、Upload 校验与可取消请求。四阶段核心组件现已交付，仍未发布 npm。</p></section>
+              <section><NmTag type="success">阶段 04 · 当前交付</NmTag><h2>数据与上传</h2><p>PullRefresh 顶部刷新、InfiniteList 自动/手动加载、Upload 校验与可取消请求。四阶段核心组件现已交付，并已发布到 npm。</p></section>
             </div>
           </template>
 
