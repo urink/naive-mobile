@@ -143,3 +143,46 @@
 @media (prefers-reduced-motion: reduce) {
   .nm-toast-enter-active, .nm-toast-leave-active, .nm-popup { transition-duration: 0.01ms !important; }
 }
+.nm-picker, .nm-calendar, .nm-swipe { color: var(--nm-text); background: var(--nm-surface); font-family: var(--nm-font); font-size: 14px; line-height: 1.6; }
+.nm-picker *, .nm-calendar *, .nm-swipe * { box-sizing: border-box; }
+.nm-picker__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border-bottom: 1px solid var(--nm-border); }
+.nm-picker__title { flex: 1; min-width: 0; text-align: center; color: var(--nm-title); font-weight: 600; }
+.nm-picker__toolbar .nm-button.n-button { padding-inline: 12px; }
+.nm-picker__columns { display: flex; min-width: 0; }
+.nm-picker__column { flex: 1; min-width: 0; }
+.nm-picker__label { padding: 8px; text-align: center; color: var(--nm-muted); font-size: 12px; }
+.nm-picker__list { height: 220px; padding-block: 88px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain; scrollbar-width: none; }
+.nm-picker__list::-webkit-scrollbar { display: none; }
+.nm-picker__option { display: block; width: 100%; height: 44px; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: inherit; font: inherit; scroll-snap-align: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; touch-action: manipulation; }
+.nm-picker__option[aria-selected="true"] { color: var(--nm-primary); background: color-mix(in srgb, var(--nm-primary) 9%, transparent); font-weight: 600; }
+.nm-picker__option:disabled { color: var(--nm-disabled); cursor: not-allowed; }
+.nm-picker__list:focus-visible { outline: 2px solid var(--nm-primary); outline-offset: -2px; }
+.nm-picker__empty { display: block; height: 44px; line-height: 44px; text-align: center; color: var(--nm-muted); font-size: 12px; }
+.nm-calendar { padding: 8px; }
+.nm-calendar__header { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin-bottom: 4px; }
+.nm-calendar__month { color: var(--nm-title); font-size: 16px; font-weight: 600; }
+.nm-calendar__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.nm-calendar__week [role="columnheader"] { line-height: 36px; font-size: 12px; color: var(--nm-muted); }
+.nm-calendar__day { min-width: 0; min-height: 44px; padding: 4px 0; border: 0; border-radius: var(--nm-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.nm-calendar__day--today:not(.nm-calendar__day--selected) { color: var(--nm-primary); font-weight: 600; }
+.nm-calendar__day--selected { color: var(--nm-primary); background: color-mix(in srgb, var(--nm-primary) 12%, transparent); font-weight: 600; }
+.nm-calendar__day:disabled { color: var(--nm-disabled); cursor: not-allowed; }
+.nm-calendar__day:focus-visible { outline: 2px solid var(--nm-primary); outline-offset: -2px; }
+.nm-calendar__hint, .nm-calendar__error { margin: 12px 0; font-size: 12px; overflow-wrap: anywhere; }
+.nm-calendar__hint { color: var(--nm-muted); }
+.nm-calendar__error { color: var(--nm-error); }
+.nm-calendar__confirm { margin-top: 12px; }
+.nm-swipe { min-width: 0; }
+.nm-swipe__viewport { overflow: hidden; touch-action: pan-y; }
+.nm-swipe__track { display: flex; width: 100%; transition-property: transform; transition-timing-function: ease; }
+.nm-swipe__slide { flex: 0 0 100%; width: 100%; min-width: 0; }
+.nm-swipe--dragging { user-select: none; }
+.nm-swipe__controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px; }
+.nm-swipe__indicators { display: flex; justify-content: center; flex-wrap: wrap; min-width: 0; }
+.nm-swipe__dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--nm-muted); }
+.nm-swipe__dot--active { width: 18px; border-radius: 4px; background: var(--nm-primary); }
+.nm-swipe__play { display: flex; gap: 6px; margin-inline: auto; font-size: 12px; }
+.nm-swipe__empty { margin: 0; padding: 32px 16px; text-align: center; color: var(--nm-muted); }
+.nm-swipe__announcement { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nm-swipe:focus-visible { outline: 2px solid var(--nm-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .nm-swipe__track { transition-duration: 0ms !important; } }

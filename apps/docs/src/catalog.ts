@@ -30,6 +30,53 @@ const number = (name: string, description: string, defaultValue: string): ApiRow
 
 export const components: ComponentDoc[] = [
   {
+    id: 'picker', name: 'Picker', chinese: '滚动选择器', group: '高级组件',
+    description: '受控多列选择器。44px 选项、滚动吸附与方向键选择，支持禁用项、空列、确认和取消。',
+    code: "const value = ref(['sh', 'standard'])\nconst columns = [\n  { label: '城市', options: [{ label: '上海', value: 'sh' }, { label: '北京', value: 'bj' }] },\n  { label: '配送', options: [{ label: '标准配送', value: 'standard' }, { label: '快速配送', value: 'express' }] }\n]\n\n<NmPicker v-model:value=\"value\" :columns=\"columns\" @confirm=\"onConfirm\" @cancel=\"onCancel\" />",
+    props: [
+      { name: 'value', type: '(string | number | null)[]', description: '必填，长度与 columns 一致；null 表示该列尚未选择。' },
+      { name: 'columns', type: 'PickerColumn[]', description: '必填，每列含 label 和 options；选项含 label、value、可选 disabled。' },
+      text('title', '工具栏标题。', "'请选择'"), bool('showToolbar', '显示确认/取消工具栏。', 'true'),
+      text('confirmText', '确认按钮文字。', "'确认'"), text('cancelText', '取消按钮文字。', "'取消'"), bool('disabled', '禁止修改和确认；仍可取消。')
+    ],
+    events: [valueEvent, { name: 'change', type: '(value: PickerValue, columnIndex: number) => void', description: '点击、键盘或滚动结束后的候选值变更。' }, { name: 'confirm', type: '(value: PickerValue) => void', description: '全部列选择可用选项时触发。' }, { name: 'cancel', type: '() => void', description: '取消操作，不主动修改 value。' }],
+    slots: [{ name: 'option', type: '{ option: PickerOption; index: number; columnIndex: number }', description: '自定义选项内容，aria-label 始终使用选项 label。' }],
+    note: '滚动停止 120ms 后更新候选值，禁用项就近跳过。每列 value 必须存在且唯一；未知值或列数不匹配会抛出明确错误。确认不等于提交业务数据：在 Popup 中使用时，应用自行保存候选值并在取消时回滚。'
+  },
+  {
+    id: 'date-picker', name: 'DatePicker', chinese: '日期选择器', group: '高级组件',
+    description: '年/月/日联动选择，正确处理闰年、月末和日期边界。返回日历日期字符串，不使用有时区歧义的时间戳。',
+    code: "const date = ref('2024-02-29')\n\n<NmDatePicker v-model:value=\"date\" min=\"2023-01-01\" max=\"2025-12-31\" @confirm=\"onConfirm\" @cancel=\"onCancel\" />",
+    props: [{ name: 'value', type: 'string | null', description: '必填，严格的 YYYY-MM-DD 日历日期；null 表示未选择。' }, text('min', '最早可选日期。', "'1900-01-01'"), text('max', '最晚可选日期。', "'2100-12-31'"), text('defaultDate', '空值时显示的候选日期，默认今天；候选日期会按 min/max 截断。'), text('title', '工具栏标题。', "'选择日期'"), bool('showToolbar', '显示工具栏。', 'true'), bool('disabled', '禁止修改和确认。')],
+    events: [valueEvent, { name: 'confirm', type: '(value: string) => void', description: '确认日期。value=null 时先请求更新为显示的候选日期。' }, { name: 'cancel', type: '() => void', description: '取消，不主动修改 value。' }],
+    note: '空值时不会自动提交默认候选。切换年/月会将日修正到有效月末和业务范围内；外部 value 非法、超出范围或 min>max 会抛出明确错误。支持公历 0001–9999 年；宽年份范围会产生较多选项，建议使用实际业务范围。'
+  },
+  {
+    id: 'calendar', name: 'Calendar', chinese: '日历', group: '高级组件',
+    description: '单选或完整日期范围选择，支持月份切换、禁用日期和键盘导航。范围中的不可选日期不会被静默跨过。',
+    code: "const value = ref(null)\nconst month = ref('2027-01')\n\n<NmCalendar v-model:value=\"value\" v-model:month=\"month\" mode=\"range\"\n  min=\"2027-01-01\" max=\"2027-01-31\"\n  :disabled-date=\"date => date === '2027-01-15'\"\n  show-confirm @confirm=\"onConfirm\" @invalid=\"onInvalid\"\n/>",
+    props: [
+      { name: 'value', type: 'string | [string, string] | null', description: '必填，单选为日期字符串，范围为有序双日期数组，空值为 null。' },
+      { name: 'mode', type: "'single' | 'range'", default: "'single'", description: '选择模式。' },
+      text('month', '可选，受控展示月份 YYYY-MM；省略时组件自行管理。'),
+      text('min', '最早可选日期。', "'1900-01-01'"), text('max', '最晚可选日期。', "'2100-12-31'"),
+      { name: 'disabledDate', type: '(date: string) => boolean', description: '禁用特定日期，包括范围内部日期。' },
+      bool('disabled', '禁止选择和翻月。'), { name: 'firstDayOfWeek', type: '0 | 1', default: '1', description: '0 为周日，1 为周一。' },
+      bool('showConfirm', '显示可选的确认按钮。')
+    ],
+    events: [valueEvent, { name: 'update:month', type: '(month: string) => void', description: '翻月或键盘跨月时请求更新。' }, { name: 'confirm', type: '(value: CalendarValue) => void', description: '确认完整且可用的日期选择。' }, { name: 'invalid', type: '(message: string) => void', description: '范围包含不可选日期时触发，同时显示就近错误提示。' }],
+    note: '方向键移动日期焦点，Home/End 移动到本周起止，Enter/空格选择。范围首次点击只记录起点，第二次点击完成有序范围；取消未完成范围可由应用重新挂载组件或更新 value。日期使用 YYYY-MM-DD，月份和外部值必须在 min/max 内。'
+  },
+  {
+    id: 'swipe', name: 'Swipe', chinese: '触控轮播', group: '高级组件',
+    description: '受控轮播，支持水平拖动、指示器、方向键与可选自动播放。垂直手势交给页面滚动，不阻止系统手势。',
+    code: "const current = ref(0)\nconst slides = ['触控优先', '主题一致', '类型友好']\n\n<NmSwipe v-model:value=\"current\" :count=\"slides.length\">\n  <template #default=\"{ index }\"><div class=\"slide\">{{ slides[index] }}</div></template>\n</NmSwipe>",
+    props: [number('value', '必填，受控索引，从 0 开始。', '—'), number('count', '必填，幻灯片数量；0 时显示空状态，value 应为 0。', '—'), bool('loop', '首尾索引循环。', 'true'), number('autoplay', '自动播放间隔毫秒，0 为关闭。', '0'), number('duration', '过渡时间毫秒。', '300'), bool('showIndicators', '显示可点击指示器。', 'true'), bool('disabled', '禁止导航、手势和自动播放。'), text('label', '轮播区域可访问名称。', "'轮播内容'")],
+    events: [valueEvent, { name: 'change', type: '(value: number) => void', description: '导航、有效手势或自动播放时请求索引变更。' }],
+    slots: [{ name: 'default', type: '{ index: number }', description: '渲染对应索引的内容，无需 SwipeItem。' }],
+    note: '水平距离达到 max(30px, 容器宽度×15%) 才翻页；方向锁定、PointerCancel 和交互控件保护避免误操作。默认不自动播放。聚焦会持久暂停，需显式继续；悬停、拖动、页面隐藏和减少动画偏好也会暂停。非活动内容 inert，不进入键盘焦点。所有计时器和监听器在卸载时清理。'
+  },
+  {
     id: 'popup', name: 'Popup', chinese: '弹出层', group: '反馈组件',
     description: '基于 NModal 的移动浮层，支持五种位置、焦点约束与页面滚动锁定。传送到 body 或自定义容器后仍继承 Naive UI 主题。',
     code: "const show = ref(false)\n\n<NmButton @click=\"show = true\">打开弹出层</NmButton>\n<NmPopup v-model:show=\"show\" title=\"编辑信息\" placement=\"bottom\">\n  <NmField v-model:value=\"name\" label=\"昵称\" />\n  <template #footer><NmButton type=\"primary\" block @click=\"show = false\">保存</NmButton></template>\n</NmPopup>",

@@ -8,5 +8,14 @@ export default defineConfig({
       '@naive-mobile/components/style.css': new URL('../../packages/mobile/src/style.css', import.meta.url).pathname,
       '@naive-mobile/components': new URL('../../packages/mobile/src/index.ts', import.meta.url).pathname
     }
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/')) return 'vendor'
+        }
+      }
+    }
   }
 })

@@ -7,6 +7,7 @@ import {
   NmStepper, NmSwitch, NmTabBar, NmTag, NmToastProvider
 } from '@naive-mobile/components'
 import FeedbackDemo from './FeedbackDemo.vue'
+import AdvancedDemo from './AdvancedDemo.vue'
 
 defineProps<{ componentId: string; overlayTo?: HTMLElement }>()
 const text = ref('')
@@ -33,7 +34,10 @@ function save() {
 
 <template>
   <div class="component-demo">
-    <template v-if="['popup', 'action-sheet', 'dialog', 'toast', 'toast-provider'].includes(componentId)">
+    <template v-if="['picker', 'date-picker', 'calendar', 'swipe'].includes(componentId)">
+      <AdvancedDemo :component-id="componentId" :overlay-to="overlayTo" />
+    </template>
+    <template v-else-if="['popup', 'action-sheet', 'dialog', 'toast', 'toast-provider'].includes(componentId)">
       <NmToastProvider :to="overlayTo">
         <FeedbackDemo :component-id="componentId" :overlay-to="overlayTo" />
       </NmToastProvider>

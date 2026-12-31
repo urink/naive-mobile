@@ -40,3 +40,16 @@ export interface ToastApi {
   loading: (content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle
   destroyAll: () => void
 }
+
+export interface PickerOption {
+  label: string
+  value: MobileValue
+  disabled?: boolean
+}
+export interface PickerColumn {
+  label: string
+  options: PickerOption[]
+}
+export type PickerValue = (MobileValue | null)[]
+export type CalendarMode = 'single' | 'range'
+export type CalendarValue = string | [string, string] | null

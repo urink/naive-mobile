@@ -23,8 +23,13 @@ export { default as NmActionSheet } from './components/ActionSheet.vue'
 export { default as NmDialog } from './components/Dialog.vue'
 export { default as NmToast } from './components/Toast.vue'
 export { default as NmToastProvider } from './components/ToastProvider.vue'
+export { default as NmPicker } from './components/Picker.vue'
+export { default as NmDatePicker } from './components/DatePicker.vue'
+export { default as NmCalendar } from './components/Calendar.vue'
+export { default as NmSwipe } from './components/Swipe.vue'
 export { useToast } from './toast-context'
 export type {
   MobileValue, TabBarItem, PopupPlacement, PopupCloseReason, ActionSheetOption,
-  ToastType, ToastPosition, ToastOptions, ToastHandle, ToastApi
+  ToastType, ToastPosition, ToastOptions, ToastHandle, ToastApi,
+  PickerOption, PickerColumn, PickerValue, CalendarMode, CalendarValue
 } from './types'
