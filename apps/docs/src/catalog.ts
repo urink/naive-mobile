@@ -341,6 +341,22 @@ VITE_BASE_PATH=/your-repo/ pnpm preview:docs
 # 默认预览地址，端口以命令输出为准
 # http://127.0.0.1:4173/your-repo/#guide`
 
+export const publishCode = `# 若 npm 包尚未创建，先手动发布一次（需包名权限和 2FA）
+pnpm --filter naive-mobile build
+npm login --registry=https://registry.npmjs.org
+cd packages/mobile
+npm publish --access public --registry=https://registry.npmjs.org
+cd ../..
+
+# 配置 Trusted Publisher 后，后续发布先提高子包版本
+# 例如将 packages/mobile/package.json 的 version 改为 0.4.1
+# 提交版本变更，再创建完全匹配的标签
+git tag v0.4.1
+git push origin v0.4.1
+
+# 仅验证：Actions → Publish npm Package → Run workflow
+# 保持 dry_run=true，不会实际发布`
+
 export const usageCode = `import { NmConfigProvider, NmButton } from 'naive-mobile'
 import 'naive-mobile/style.css'
 

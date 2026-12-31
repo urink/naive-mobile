@@ -1,0 +1,128 @@
+name: Publish npm Package
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate and pack only, without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      dist_tag: ${{ steps.validate.outputs.dist_tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.33.4
+          cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Validate release
+        id: validate
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from 'node:fs'
+          import { execFileSync } from 'node:child_process'
+          const pkg = JSON.parse(readFileSync('packages/mobile/package.json', 'utf8'))
+          if (pkg.name !== 'naive-mobile' || pkg.private) throw new Error('Only the public naive-mobile component package may be published')
+          if (!pkg.version) throw new Error('Package version is required')
+          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== `v${pkg.version}`) {
+            throw new Error(`Release tag must match v${pkg.version}`)
+          }
+          if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && process.env.DRY_RUN !== 'true' && process.env.GITHUB_REF_NAME !== process.env.DEFAULT_BRANCH) {
+            throw new Error('Real manual publishing must run from the default branch')
+          }
+          const [major, minor, patch] = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim().split('.').map(Number)
+          if (major < 11 || (major === 11 && (minor < 5 || (minor === 5 && patch < 1)))) {
+            throw new Error('npm >= 11.5.1 is required for Trusted Publishing')
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `dist_tag=${pkg.version.includes('-') ? 'next' : 'latest'}\n`)
+          NODE
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm --filter naive-mobile build
+      - name: Validate package entry points
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync, readdirSync } from 'node:fs'
+          import { resolve } from 'node:path'
+          const root = resolve('packages/mobile')
+          const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
+          for (const entry of [pkg.main, pkg.module, pkg.types, pkg.exports['./style.css']]) {
+            if (!entry || !existsSync(resolve(root, entry))) throw new Error(`Missing package entry: ${entry}`)
+          }
+          for (const file of readdirSync(resolve(root, 'src/components')).filter(file => file.endsWith('.vue'))) {
+            for (const extension of ['.js', '.d.ts']) {
+              const entry = resolve(root, 'dist/components', `${file}${extension}`)
+              if (!existsSync(entry)) throw new Error(`Missing component entry: ${entry}`)
+            }
+          }
+          NODE
+      - name: Set provenance repository metadata
+        working-directory: packages/mobile
+        run: |
+          npm pkg set repository.type=git \
+            "repository.url=git+https://github.com/${GITHUB_REPOSITORY}.git" \
+            repository.directory=packages/mobile
+      - name: Pack verified component package
+        working-directory: packages/mobile
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm-package"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/npm-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' || inputs.dry_run == false
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: npm-package
+      - name: Publish with npm Trusted Publishing
+        env:
+          DIST_TAG: ${{ needs.verify.outputs.dist_tag }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(npm-package/*.tgz)
+          if [ "${#packages[@]}" -ne 1 ]; then
+            echo "Expected exactly one verified package tarball" >&2
+            exit 1
+          fi
+          unset NODE_AUTH_TOKEN NPM_TOKEN
+          npm publish "${packages[0]}" --ignore-scripts --access public \
+            --provenance --tag "$DIST_TAG" --registry=https://registry.npmjs.org

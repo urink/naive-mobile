@@ -4,7 +4,7 @@ import { darkTheme } from 'naive-ui'
 import { ArrowRight, Check, Code, Layers, Menu, Moon, Search, Smartphone, Sun, X } from '@lucide/vue'
 import { NmConfigProvider, NmIcon, NmNavBar, NmTag } from 'naive-mobile'
 import ComponentDemo from './ComponentDemo.vue'
-import { components, groups, individualCode, installCode, pagesCode, themeCode, usageCode } from './catalog'
+import { components, groups, individualCode, installCode, pagesCode, publishCode, themeCode, usageCode } from './catalog'
 import packageInfo from '../../../packages/mobile/package.json'
 
 const knownPages = new Set(['guide', 'theme', 'roadmap', ...components.map(item => item.id)])
@@ -152,6 +152,10 @@ async function copyCode() {
             <p class="page-description">在 GitHub 仓库 Settings → Pages 中，将 Source 设为 GitHub Actions。提交工作流 .github/workflows/pages.yml 后，推送 main 分支会自动部署，也可在 Actions 中手动运行 Deploy Docs。</p>
             <pre class="code-block">{{ pagesCode }}</pre>
             <p class="doc-note">工作流读取 configure-pages 的 base_path，自动适配仓库子路径、用户名站点和自定义域名；本地默认使用根路径。文档使用 hash 导航，无需 SPA 路由回退。不要提交 dist 产物，工作流会构建并上传 apps/docs/dist；文档演示不提供真实上传服务。</p>
+            <h2 class="import-heading">发布 npm 组件包</h2>
+            <p class="page-description">发布工作流为 .github/workflows/publish.yml。v* 标签触发真实发布；手动运行默认 dry_run=true，只验证和打包。真实手动发布仅允许仓库默认分支。稳定版本发布到 latest，预发布版本发布到 next。</p>
+            <pre class="code-block">{{ publishCode }}</pre>
+            <p class="doc-note">在 npm 包 Settings → Trusted Publisher 中选择 GitHub Actions，填写 GitHub 用户/组织、仓库名、文件名 publish.yml 和环境名 npm，并明确允许 npm publish。新配置须在 2 天内完成首次可信发布；首次创建包仍需手工发布。建议在 GitHub 的 npm 环境启用审批。工作流使用 OIDC，不需要 NPM_TOKEN；发布任务只使用已验证的 tarball，不执行项目脚本。不要重复发布同一个包名和版本。</p>
           </template>
           <p v-if="doc?.note" class="doc-note">{{ doc.note }}</p>
           <template v-if="doc">
