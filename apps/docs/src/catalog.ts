@@ -133,7 +133,7 @@ export const components: ComponentDoc[] = [
       { name: 'afterEnter', type: '() => void', description: '进入动画完成。' }, { name: 'afterLeave', type: '() => void', description: '退出动画完成。' }
     ],
     slots: [defaultSlot, { name: 'title', type: '—', description: '标题区域。' }, { name: 'footer', type: '—', description: '固定在内容下方的操作区域。' }],
-    note: '默认最大高度为容器的 85%，左右浮层使用容器完整高度，内容可独立滚动。手机预览指定 to 并关闭页面滚动锁；真实页面默认挂载到 body，保持锁定。'
+    note: '边缘浮层从对应方向以原尺寸滑入，进入 280ms 减速、退出 220ms 加速；居中弹窗保留缩放淡入。减少动态效果偏好下，面板与遮罩快速完成过渡。默认最大高度为容器的 85%，左右浮层使用容器完整高度，内容可独立滚动。手机预览指定 to 并关闭页面滚动锁；真实页面默认挂载到 body，保持锁定。'
   },
   {
     id: 'action-sheet', name: 'ActionSheet', chinese: '操作菜单', group: '反馈组件',
