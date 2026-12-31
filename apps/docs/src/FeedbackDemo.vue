@@ -2,8 +2,8 @@
 import { onBeforeUnmount, ref } from 'vue'
 import {
   NmActionSheet, NmButton, NmCheckbox, NmDialog, NmField, NmPopup, NmToast, useToast
-} from '@naive-mobile/components'
-import type { PopupPlacement, ToastHandle } from '@naive-mobile/components'
+} from '@urink-core/naive-mobile'
+import type { PopupPlacement, ToastHandle } from '@urink-core/naive-mobile'
 
 defineProps<{ componentId: string; overlayTo?: HTMLElement }>()
 const toast = useToast()

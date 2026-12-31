@@ -10,7 +10,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "vitest/globals"],
     "paths": {
-      "@naive-mobile/components": ["./packages/mobile/src/index.ts"]
+      "@urink-core/naive-mobile": ["./packages/mobile/src/index.ts"]
     }
   },
   "include": ["packages/**/*.ts", "packages/**/*.vue", "apps/**/*.ts", "apps/**/*.vue", "vitest.config.ts"]

@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { darkTheme } from 'naive-ui'
 import { ArrowRight, Check, Code, Layers, Menu, Moon, Search, Smartphone, Sun, X } from '@lucide/vue'
-import { NmConfigProvider, NmIcon, NmNavBar, NmTag } from '@naive-mobile/components'
+import { NmConfigProvider, NmIcon, NmNavBar, NmTag } from '@urink-core/naive-mobile'
 import ComponentDemo from './ComponentDemo.vue'
 import { components, groups, individualCode, installCode, themeCode, usageCode } from './catalog'
 import packageInfo from '../../../packages/mobile/package.json'

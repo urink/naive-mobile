@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
-import { NmButton, NmCell, NmCheckbox, NmInfiniteList, NmPullRefresh, NmUpload } from '@naive-mobile/components'
-import type { MobileUploadFile, MobileUploadInst, UploadRequestContext } from '@naive-mobile/components'
+import { NmButton, NmCell, NmCheckbox, NmInfiniteList, NmPullRefresh, NmUpload } from '@urink-core/naive-mobile'
+import type { MobileUploadFile, MobileUploadInst, UploadRequestContext } from '@urink-core/naive-mobile'
 
 defineProps<{ componentId: string }>()
 const refreshing = ref(false)

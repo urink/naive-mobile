@@ -47,7 +47,7 @@ importers:
       '@lucide/vue':
         specifier: ^1.97.0
         version: 1.97.0(vue@3.5.48(typescript@6.0.3))
-      '@naive-mobile/components':
+      '@urink-core/naive-mobile':
         specifier: workspace:*
         version: link:../../packages/mobile
       naive-ui:

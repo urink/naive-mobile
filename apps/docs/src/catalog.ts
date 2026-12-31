@@ -163,7 +163,7 @@ export const components: ComponentDoc[] = [
   {
     id: 'toast-provider', name: 'ToastProvider', chinese: '轻提示管理', group: '反馈组件',
     description: '用 useToast 在后代组件中创建独立提示，支持多条堆叠、按条销毁和全部销毁。每个 Provider 独立管理自己的提示。',
-    code: "// App.vue\n<NmToastProvider><Page /></NmToastProvider>\n\n// Page.vue <script setup>\nimport { useToast } from '@naive-mobile/components'\nconst toast = useToast()\nconst handle = toast.loading('正在同步') // 默认 duration=0\n// 同步结束时\nhandle.destroy()\ntoast.success('同步完成')",
+    code: "// App.vue\n<NmToastProvider><Page /></NmToastProvider>\n\n// Page.vue <script setup>\nimport { useToast } from '@urink-core/naive-mobile'\nconst toast = useToast()\nconst handle = toast.loading('正在同步') // 默认 duration=0\n// 同步结束时\nhandle.destroy()\ntoast.success('同步完成')",
     props: [{ name: 'position', type: "'top' | 'center' | 'bottom'", default: "'center'", description: '堆叠提示的位置。' }, { name: 'to', type: 'string | HTMLElement', default: 'body', description: '堆叠容器的传送目标。' }, number('zIndex', '堆叠容器的层级。', '3000')],
     methods: [
       { name: 'useToast()', type: '() => ToastApi', description: '在 Provider 后代的 setup 中调用；缺少 Provider 时抛出明确错误。' },
@@ -330,20 +330,20 @@ pnpm test
 pnpm typecheck
 pnpm build`
 
-export const usageCode = `import { NmConfigProvider, NmButton } from '@naive-mobile/components'
-import '@naive-mobile/components/style.css'
+export const usageCode = `import { NmConfigProvider, NmButton } from '@urink-core/naive-mobile'
+import '@urink-core/naive-mobile/style.css'
 
 <NmConfigProvider>
   <NmButton type="primary">开始使用</NmButton>
 </NmConfigProvider>`
 
 export const individualCode = `// 单组件路径导入（默认导出）
-import NmButton from '@naive-mobile/components/components/Button'
-import NmConfigProvider from '@naive-mobile/components/components/ConfigProvider'
-import '@naive-mobile/components/style.css'`
+import NmButton from '@urink-core/naive-mobile/components/Button'
+import NmConfigProvider from '@urink-core/naive-mobile/components/ConfigProvider'
+import '@urink-core/naive-mobile/style.css'`
 
 export const themeCode = `import { darkTheme, NConfigProvider } from 'naive-ui'
-import { NmConfigProvider, NmCell } from '@naive-mobile/components'
+import { NmConfigProvider, NmCell } from '@urink-core/naive-mobile'
 
 <NConfigProvider
   :theme="darkTheme"
