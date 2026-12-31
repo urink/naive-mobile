@@ -1,4 +1,5 @@
 import type { Component } from 'vue'
+import type { UploadFileInfo } from 'naive-ui'
 
 export type MobileValue = string | number
 
@@ -53,3 +54,19 @@ export interface PickerColumn {
 export type PickerValue = (MobileValue | null)[]
 export type CalendarMode = 'single' | 'range'
 export type CalendarValue = string | [string, string] | null
+
+export type MobileUploadFile = UploadFileInfo
+export interface UploadRequestContext {
+  signal: AbortSignal
+  onProgress: (percentage: number) => void
+}
+export interface UploadResult {
+  url?: string
+  thumbnailUrl?: string
+}
+export type UploadRequest = (file: File, context: UploadRequestContext) => Promise<UploadResult | void>
+export interface MobileUploadInst {
+  submit: (fileId?: string) => void
+  cancel: (fileId: string) => void
+  remove: (fileId: string) => void
+}

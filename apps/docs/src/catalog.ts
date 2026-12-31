@@ -30,6 +30,45 @@ const number = (name: string, description: string, defaultValue: string): ApiRow
 
 export const components: ComponentDoc[] = [
   {
+    id: 'pull-refresh', name: 'PullRefresh', chinese: '下拉刷新', group: '数据组件',
+    description: '仅在滚动顶部响应向下手势，保留向上滑动的原生滚动。支持受控刷新状态、键盘入口与就近错误提示。',
+    code: "const refreshing = ref(false)\nconst error = ref('')\nasync function refresh() {\n  error.value = ''\n  try { await reloadData() }\n  catch (cause) { error.value = cause instanceof Error ? cause.message : '刷新失败' }\n  finally { refreshing.value = false }\n}\n\n<NmPullRefresh v-model:refreshing=\"refreshing\" :error=\"error\" @refresh=\"refresh\">\n  <NmCell v-for=\"item in items\" :key=\"item.id\" :title=\"item.title\" />\n</NmPullRefresh>",
+    props: [bool('refreshing', '必填，受控刷新状态。', '—'), number('threshold', '正数释放阈值，单位 px；拖动采用 0.5 阻尼。', '60'), bool('disabled', '禁止手势和键盘刷新。'), text('error', '显示刷新错误，不自动推断刷新成功。'), { name: 'scrollTarget', type: 'HTMLElement | string', description: '可选，滚动容器或选择器；默认查找最近的滚动父级，最后使用页面。' }, text('pullingText', '下拉提示。', "'下拉刷新'"), text('loosingText', '达到阈值的提示。', "'释放立即刷新'"), text('loadingText', '刷新中提示。', "'刷新中'")],
+    events: [{ name: 'update:refreshing', type: '(value: boolean) => void', description: '有效释放或键盘操作时请求更新为 true。' }, { name: 'refresh', type: '() => void', description: '执行刷新，由应用负责完成后设置 refreshing=false。' }],
+    slots: [defaultSlot, { name: 'head', type: '{ distance: number; refreshing: boolean; ready: boolean }', description: '自定义刷新头部。' }],
+    note: '默认需要向下拖动 120px 才达到 60px 阻尼阈值；短拖动、水平手势、取消和非顶部位置不会触发。聚焦刷新区域后可按 Enter/空格直接刷新。TouchMove 仅对下拉使用非 passive 取消，向上滑动和多指手势保留原生行为。'
+  },
+  {
+    id: 'infinite-list', name: 'InfiniteList', chinese: '无限列表', group: '数据组件',
+    description: '接近列表尾部自动加载，也提供明确的加载/重试按钮。支持请求去重、完成状态及受控错误处理。',
+    code: "const loading = ref(false)\nconst finished = ref(false)\nconst error = ref('')\nasync function load() {\n  error.value = ''\n  try {\n    const page = await loadNextPage()\n    items.value.push(...page.items)\n    finished.value = !page.hasMore\n  } catch (cause) { error.value = cause instanceof Error ? cause.message : '加载失败' }\n  finally { loading.value = false }\n}\n\n<NmInfiniteList v-model:loading=\"loading\" :finished=\"finished\" :error=\"error\"\n  @load=\"load\" @retry=\"error = ''\">\n  <NmCell v-for=\"item in items\" :key=\"item.id\" :title=\"item.title\" />\n</NmInfiniteList>",
+    props: [bool('loading', '必填，受控加载状态。', '—'), bool('finished', '所有数据已加载完成。'), text('error', '加载失败信息；停止自动加载，显示重试按钮。'), bool('disabled', '禁止加载与重试。'), bool('autoLoad', '使用 IntersectionObserver 自动加载。', 'true'), number('offset', '尾部进入视口前的加载距离，单位 px，非负有限值。', '100'), { name: 'scrollTarget', type: 'HTMLElement | string', description: '滚动容器或选择器；默认最近的滚动父级或视口。' }, text('loadingText', '加载提示。', "'加载中'"), text('finishedText', '完成提示。', "'没有更多了'")],
+    events: [{ name: 'update:loading', type: '(value: boolean) => void', description: '请求更新为 true；应用完成后设置 false。' }, { name: 'load', type: '() => void', description: '自动、手动或重试请求；加载周期中不会重复触发。' }, { name: 'retry', type: '() => void', description: '重试点击，由应用清理 error，随后触发 load。' }],
+    slots: [defaultSlot],
+    methods: [{ name: 'check()', type: '() => void', description: '重新检查真实尾部位置，适合外部布局变化后调用。' }],
+    note: '必须响应 v-model:loading，并在成功或失败后结束加载周期。没有 IntersectionObserver 时保留手动按钮，不伪装自动加载。加载完成后重新测量尾部，不依赖过期的交叉状态；卸载时断开观察器。finished=true 时不再加载。'
+  },
+  {
+    id: 'upload', name: 'Upload', chinese: '文件上传', group: '数据组件',
+    description: '复用 Naive UI 文件选择与添加前校验，使用独立请求管理支持取消和资源清理。提供受控文件列表、进度、失败重试与图片缩略图。',
+    code: "const files = ref([])\n\n<!-- action 模式：根据 HTTP 2xx 判断完成，支持原生上传进度 -->\n<NmUpload v-model:file-list=\"files\" action=\"/api/upload\" :max=\"3\" :max-size=\"10485760\" accept=\"image/*,.pdf\" @error=\"onUploadError\" />\n\n<!-- 自定义业务解析：必须返回 Promise，可返回 { url, thumbnailUrl } -->\n<NmUpload v-model:file-list=\"files\" :request=\"uploadFile\" :auto-upload=\"false\" />",
+    props: [
+      { name: 'fileList', type: 'MobileUploadFile[]', description: '必填，受控列表，类型兼容 Naive UI UploadFileInfo；id 必须唯一。' },
+      text('action', 'HTTP(S) 上传地址，支持相对地址；与 request 二选一。'),
+      { name: 'request', type: '(file: File, context: UploadRequestContext) => Promise<UploadResult | void>', description: '自定义上传，优先于 action；context 提供 signal 与 onProgress(percentage)。' },
+      { name: 'method', type: "'POST' | 'PUT' | 'PATCH'", default: "'POST'", description: 'action 模式 HTTP 方法。' },
+      text('fieldName', 'action 模式 multipart 文件字段名。', "'file'"),
+      { name: 'headers', type: 'Record<string, string>', description: 'action 模式请求头。' },
+      { name: 'data', type: 'Record<string, string | Blob>', description: 'action 模式额外 multipart 字段。' },
+      bool('withCredentials', 'action 模式携带跨域凭据。'), text('accept', 'MIME、通配 MIME 或扩展名，用逗号分隔；同时校验实际选择。'),
+      bool('multiple', '允许选择多个文件。', 'true'), number('max', '正整数文件上限，超出批次会明确报告，不静默截断。', '9'),
+      number('maxSize', '非负整数字节数，单个文件上限。', '10485760'),       bool('autoUpload', '只自动上传新选择的有效文件，不隐式重试已有文件。', 'true'), bool('disabled', '禁止选择、提交、取消和删除。')
+    ],
+    events: [{ name: 'update:fileList', type: '(files: MobileUploadFile[]) => void', description: '选择、进度、完成、错误、取消和删除时的受控列表更新。' }, { name: 'finish', type: '(file: MobileUploadFile) => void', description: 'HTTP 成功或自定义 Promise 正常完成。' }, { name: 'error', type: '(error: unknown, file: MobileUploadFile) => void', description: '请求失败，原始错误被保留并显示在组件中。' }, { name: 'invalid', type: '(file: MobileUploadFile, message: string) => void', description: '大小、类型、数量或配置不满足要求；拒绝的文件不加入列表。' }, { name: 'cancel', type: '(file: MobileUploadFile) => void', description: '取消本组件拥有的请求，保留文件为 pending，允许重试。' }, { name: 'remove', type: '(file: MobileUploadFile) => void', description: '删除记录，同时中止对应请求。' }],
+    methods: [{ name: 'submit(fileId?)', type: '(fileId?: string) => void', description: '上传全部 pending/error 文件，或指定文件。' }, { name: 'cancel(fileId)', type: '(fileId: string) => void', description: '取消本组件的请求。' }, { name: 'remove(fileId)', type: '(fileId: string) => void', description: '删除指定文件。' }],
+    note: 'autoUpload=true 时必须配置 action 或 request。action 模式不假定响应 JSON 结构；如需解析 url 请使用 request。自定义请求应响应 AbortSignal；迟到的结果不会覆盖取消或删除状态。并发进度基于最新工作列表合并，卸载取消所有请求并回收本组件生成的对象 URL。客户端校验不是服务器安全校验，服务端仍须验证文件。文档示例仅在本地模拟，不发送文件。'
+  },
+  {
     id: 'picker', name: 'Picker', chinese: '滚动选择器', group: '高级组件',
     description: '受控多列选择器。44px 选项、滚动吸附与方向键选择，支持禁用项、空列、确认和取消。',
     code: "const value = ref(['sh', 'standard'])\nconst columns = [\n  { label: '城市', options: [{ label: '上海', value: 'sh' }, { label: '北京', value: 'bj' }] },\n  { label: '配送', options: [{ label: '标准配送', value: 'standard' }, { label: '快速配送', value: 'express' }] }\n]\n\n<NmPicker v-model:value=\"value\" :columns=\"columns\" @confirm=\"onConfirm\" @cancel=\"onCancel\" />",

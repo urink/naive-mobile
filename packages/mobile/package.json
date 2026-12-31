@@ -1,6 +1,6 @@
 {
   "name": "@naive-mobile/components",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Naive UI themed mobile components for Vue 3",
   "type": "module",
   "files": ["dist"],

@@ -8,6 +8,7 @@ import {
 } from '@naive-mobile/components'
 import FeedbackDemo from './FeedbackDemo.vue'
 import AdvancedDemo from './AdvancedDemo.vue'
+import DataDemo from './DataDemo.vue'
 
 defineProps<{ componentId: string; overlayTo?: HTMLElement }>()
 const text = ref('')
@@ -34,7 +35,10 @@ function save() {
 
 <template>
   <div class="component-demo">
-    <template v-if="['picker', 'date-picker', 'calendar', 'swipe'].includes(componentId)">
+    <template v-if="['pull-refresh', 'infinite-list', 'upload'].includes(componentId)">
+      <DataDemo :component-id="componentId" />
+    </template>
+    <template v-else-if="['picker', 'date-picker', 'calendar', 'swipe'].includes(componentId)">
       <AdvancedDemo :component-id="componentId" :overlay-to="overlayTo" />
     </template>
     <template v-else-if="['popup', 'action-sheet', 'dialog', 'toast', 'toast-provider'].includes(componentId)">

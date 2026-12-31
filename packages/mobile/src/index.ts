@@ -27,9 +27,13 @@ export { default as NmPicker } from './components/Picker.vue'
 export { default as NmDatePicker } from './components/DatePicker.vue'
 export { default as NmCalendar } from './components/Calendar.vue'
 export { default as NmSwipe } from './components/Swipe.vue'
+export { default as NmPullRefresh } from './components/PullRefresh.vue'
+export { default as NmInfiniteList } from './components/InfiniteList.vue'
+export { default as NmUpload } from './components/Upload.vue'
 export { useToast } from './toast-context'
 export type {
   MobileValue, TabBarItem, PopupPlacement, PopupCloseReason, ActionSheetOption,
   ToastType, ToastPosition, ToastOptions, ToastHandle, ToastApi,
-  PickerOption, PickerColumn, PickerValue, CalendarMode, CalendarValue
+  PickerOption, PickerColumn, PickerValue, CalendarMode, CalendarValue,
+  MobileUploadFile, UploadRequestContext, UploadResult, UploadRequest, MobileUploadInst
 } from './types'

@@ -186,3 +186,24 @@
 .nm-swipe__announcement { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .nm-swipe:focus-visible { outline: 2px solid var(--nm-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .nm-swipe__track { transition-duration: 0ms !important; } }
+.nm-pull-refresh, .nm-infinite-list, .nm-upload { position: relative; min-width: 0; color: var(--nm-text); background: var(--nm-surface); font-family: var(--nm-font); font-size: 14px; line-height: 1.6; }
+.nm-pull-refresh { overflow: hidden; }
+.nm-pull-refresh:focus-visible { outline: 2px solid var(--nm-primary); outline-offset: -2px; }
+.nm-pull-refresh__track { position: relative; transition: transform .2s ease; }
+.nm-pull-refresh--dragging { user-select: none; }
+.nm-pull-refresh--dragging .nm-pull-refresh__track { transition-duration: 0s; }
+.nm-pull-refresh__head { position: absolute; inset: auto 0 100%; height: 60px; display: flex; align-items: center; justify-content: center; color: var(--nm-muted); font-size: 13px; }
+.nm-data-error { margin: 0; padding: 10px 12px; color: var(--nm-error); font-size: 13px; overflow-wrap: anywhere; }
+.nm-infinite-list__sentinel { height: 1px; }
+.nm-infinite-list__footer { min-height: 64px; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.nm-infinite-list__finished { color: var(--nm-muted); font-size: 13px; }
+.nm-upload__hint { margin: 10px 0; color: var(--nm-muted); font-size: 12px; overflow-wrap: anywhere; }
+.nm-upload__file { display: flex; align-items: center; gap: 8px; min-height: 72px; border-bottom: 1px solid var(--nm-border); padding-block: 10px; }
+.nm-upload__file:last-child { border-bottom: 0; }
+.nm-upload__thumbnail { width: 44px; height: 44px; object-fit: cover; border-radius: var(--nm-radius); flex-shrink: 0; }
+.nm-upload__body { flex: 1; min-width: 0; }
+.nm-upload__name { overflow-wrap: anywhere; }
+.nm-upload__status { display: block; color: var(--nm-muted); font-size: 12px; }
+.nm-upload__status--error { color: var(--nm-error); }
+.nm-upload__body .n-progress { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .nm-pull-refresh__track { transition-duration: 0ms; } }

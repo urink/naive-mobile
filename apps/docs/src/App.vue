@@ -96,7 +96,7 @@ async function copyCode() {
           </template>
           <p v-if="!filtered.length" class="sidebar-empty">没有匹配的组件</p>
         </nav>
-        <div class="sidebar-footer"><span class="small-dot" />{{ components.length }} 个组件 · 第三阶段</div>
+        <div class="sidebar-footer"><span class="small-dot" />{{ components.length }} 个组件 · 第四阶段</div>
       </aside>
 
       <main id="main-content" class="workspace" tabindex="-1">
@@ -136,8 +136,8 @@ async function copyCode() {
             <div class="roadmap">
               <section><NmTag type="success">阶段 01 · 已完成</NmTag><h2>主题、基础、导航与表单</h2><p>18 个真实组件、交互文档、类型声明与自动化测试。</p></section>
               <section><NmTag type="success">阶段 02 · 已完成</NmTag><h2>反馈与浮层</h2><p>Popup、ActionSheet、Toast、ToastProvider、Dialog 与 useToast；焦点管理、滚动锁定、异步确认与退出交互。</p></section>
-              <section><NmTag type="success">阶段 03 · 当前交付</NmTag><h2>高级选择与手势</h2><p>Picker 滚动选择、DatePicker 日期联动、Calendar 单选/范围与 Swipe 触控轮播。</p></section>
-              <section><NmTag>阶段 04 · 计划中</NmTag><h2>数据与上传</h2><p>PullRefresh、InfiniteList、Upload。</p></section>
+              <section><NmTag type="success">阶段 03 · 已完成</NmTag><h2>高级选择与手势</h2><p>Picker 滚动选择、DatePicker 日期联动、Calendar 单选/范围与 Swipe 触控轮播。</p></section>
+              <section><NmTag type="success">阶段 04 · 当前交付</NmTag><h2>数据与上传</h2><p>PullRefresh 顶部刷新、InfiniteList 自动/手动加载、Upload 校验与可取消请求。四阶段核心组件现已交付，仍未发布 npm。</p></section>
             </div>
           </template>
 
