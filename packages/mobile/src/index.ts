@@ -30,10 +30,17 @@ export { default as NmSwipe } from './components/Swipe.vue'
 export { default as NmPullRefresh } from './components/PullRefresh.vue'
 export { default as NmInfiniteList } from './components/InfiniteList.vue'
 export { default as NmUpload } from './components/Upload.vue'
+export { default as NmCheckboxGroup } from './components/CheckboxGroup.vue'
+export { default as NmRadioGroup } from './components/RadioGroup.vue'
+export { default as NmTabs } from './components/Tabs.vue'
+export { default as NmSwipeCell } from './components/SwipeCell.vue'
+export { default as NmImagePreview } from './components/ImagePreview.vue'
+export { default as NmTimePicker } from './components/TimePicker.vue'
 export { useToast } from './toast-context'
 export type {
   MobileValue, TabBarItem, PopupPlacement, PopupCloseReason, ActionSheetOption,
   ToastType, ToastPosition, ToastOptions, ToastHandle, ToastApi,
   PickerOption, PickerColumn, PickerValue, CalendarMode, CalendarValue,
-  MobileUploadFile, UploadRequestContext, UploadResult, UploadRequest, MobileUploadInst
+  MobileUploadFile, UploadRequestContext, UploadResult, UploadRequest, MobileUploadInst,
+  SelectionOption, TabsItem, SwipeCellSide
 } from './types'

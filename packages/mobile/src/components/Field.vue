@@ -7,7 +7,7 @@ const props = withDefaults(defineProps<{
   value: string
   label: string
   id?: string
-  type?: 'text' | 'password' | 'textarea'
+  type?: 'text' | 'password' | 'textarea' | 'number' | 'tel'
   placeholder?: string
   disabled?: boolean
   readonly?: boolean
@@ -17,6 +17,8 @@ const props = withDefaults(defineProps<{
   inputProps?: InputHTMLAttributes
 }>(), { type: 'text' })
 const generatedId = useId()
+// number/tel stay text inputs so the value is kept exactly as typed; only the keyboard changes.
+const inputmodes = { number: 'decimal', tel: 'tel' } as const
 defineEmits<{ 'update:value': [value: string]; blur: [event: FocusEvent] }>()
 </script>
 
@@ -26,9 +28,9 @@ defineEmits<{ 'update:value': [value: string]; blur: [event: FocusEvent] }>()
       {{ label }}<span v-if="required" class="nm-field__required" aria-hidden="true"> *</span>
     </label>
     <div class="nm-field__control">
-      <NInput :value="value" :type="type" :placeholder="placeholder" :disabled="disabled" :readonly="readonly"
+      <NInput :value="value" :type="type === 'textarea' || type === 'password' ? type : 'text'" :placeholder="placeholder" :disabled="disabled" :readonly="readonly"
         :status="error ? 'error' : undefined"
-        :input-props="{ ...props.inputProps, id: id || generatedId, required, 'aria-invalid': error ? 'true' : undefined, 'aria-describedby': (error || hint) ? `${id || generatedId}-message` : undefined }"
+        :input-props="{ inputmode: type === 'number' || type === 'tel' ? inputmodes[type] : undefined, ...props.inputProps, id: id || generatedId, required, 'aria-invalid': error ? 'true' : undefined, 'aria-describedby': (error || hint) ? `${id || generatedId}-message` : undefined }"
         @update:value="$emit('update:value', $event)" @blur="$emit('blur', $event)">
         <template v-if="$slots.prefix" #prefix><slot name="prefix" /></template>
         <template v-if="$slots.suffix" #suffix><slot name="suffix" /></template>

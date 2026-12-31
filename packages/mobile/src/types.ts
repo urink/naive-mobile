@@ -55,6 +55,15 @@ export type PickerValue = (MobileValue | null)[]
 export type CalendarMode = 'single' | 'range'
 export type CalendarValue = string | [string, string] | null
 
+export type SelectionOption = PickerOption
+export interface TabsItem {
+  name: MobileValue
+  label: string
+  badge?: string | number
+  disabled?: boolean
+}
+export type SwipeCellSide = 'left' | 'right'
+
 export type MobileUploadFile = UploadFileInfo
 export interface UploadRequestContext {
   signal: AbortSignal

@@ -281,7 +281,7 @@ export const components: ComponentDoc[] = [
     id: 'field', name: 'Field', chinese: '输入项', group: '表单组件',
     description: '可访问的标签、输入与就近错误提示。复用 Naive UI Input，支持文本、密码和多行输入。',
     code: "const name = ref('')\n\n<NmField v-model:value=\"name\" label=\"昵称\" placeholder=\"输入你的昵称\" required />\n<NmField value=\"\" label=\"手机号\" error=\"请输入有效手机号\" />",
-    props: [{ name: 'value', type: 'string', description: '必填，输入值。' }, text('label', '必填，输入标签。'), text('id', '原生输入 ID；默认自动生成 SSR 安全 ID。'), { name: 'type', type: "'text' | 'password' | 'textarea'", default: "'text'", description: '输入类型。' }, text('placeholder', '占位提示。'), bool('disabled', '禁止输入。'), bool('readonly', '只读。'), bool('required', '显示必填标记与原生 required。'), text('error', '错误信息，优先于 hint。'), text('hint', '辅助说明。'), { name: 'inputProps', type: 'InputHTMLAttributes', description: '传递 name、autocomplete、inputmode 等原生输入属性。' }],
+    props: [{ name: 'value', type: 'string', description: '必填，输入值。' }, text('label', '必填，输入标签。'), text('id', '原生输入 ID；默认自动生成 SSR 安全 ID。'), { name: 'type', type: "'text' | 'password' | 'textarea' | 'number' | 'tel'", default: "'text'", description: '输入类型。number / tel 只切换移动键盘，值仍为字符串。' }, text('placeholder', '占位提示。'), bool('disabled', '禁止输入。'), bool('readonly', '只读。'), bool('required', '显示必填标记与原生 required。'), text('error', '错误信息，优先于 hint。'), text('hint', '辅助说明。'), { name: 'inputProps', type: 'InputHTMLAttributes', description: '传递 name、autocomplete、inputmode 等原生输入属性。' }],
     events: [valueEvent, { name: 'blur', type: '(event: FocusEvent) => void', description: '失焦时触发。' }],
     slots: [{ name: 'prefix', type: '—', description: '输入前缀。' }, { name: 'suffix', type: '—', description: '输入后缀。' }],
     note: '组件负责呈现错误，不内置验证规则。由应用计算 error，标签自动关联输入与错误信息。'
@@ -306,7 +306,51 @@ export const components: ComponentDoc[] = [
     code: "const delivery = ref('standard')\n\n<NmRadio :value=\"delivery === 'standard'\" label=\"标准配送\" @update:value=\"delivery = 'standard'\" />\n<NmRadio :value=\"delivery === 'express'\" label=\"快速配送\" @update:value=\"delivery = 'express'\" />",
     props: [bool('value', '必填，是否选中。', '—'), text('label', '必填，选项文字。'), bool('disabled', '禁止修改。'), text('name', '原生 radio 的分组名称。')],
     events: [valueEvent], slots: [defaultSlot],
-    note: 'value 为布尔选中态。多项单选使用应用层的共享值，按示例计算每项状态；本期不提供 RadioGroup。'
+    note: 'value 为布尔选中态。多项单选建议使用 RadioGroup。'
+  },
+  {
+    id: 'checkbox-group', name: 'CheckboxGroup', chinese: '复选框组', group: '表单组件',
+    description: '用数组管理一组多选项，可限制最多可选数量。',
+    code: "const fruits = ref(['apple'])\nconst options = [{ label: '苹果', value: 'apple' }, { label: '香蕉', value: 'banana' }]\n\n<NmCheckboxGroup v-model:value=\"fruits\" :options=\"options\" label=\"水果\" />",
+    props: [{ name: 'value', type: '(string | number)[]', description: '必填，已选值。' }, { name: 'options', type: 'SelectionOption[]', description: '必填，含 label、value、可选 disabled；value 需唯一。' }, text('label', '选项组的可访问名称。'), number('max', '最多可选数量，达到后禁用未选项。', '—'), bool('disabled', '禁用整组。')],
+    events: [valueEvent]
+  },
+  {
+    id: 'radio-group', name: 'RadioGroup', chinese: '单选框组', group: '表单组件',
+    description: '用单个值管理一组单选项，自动共享原生 radio 名称。',
+    code: "const delivery = ref('standard')\nconst options = [{ label: '标准配送', value: 'standard' }, { label: '快速配送', value: 'express' }]\n\n<NmRadioGroup v-model:value=\"delivery\" :options=\"options\" label=\"配送方式\" />",
+    props: [{ name: 'value', type: 'string | number | null', description: '必填，已选值。' }, { name: 'options', type: 'SelectionOption[]', description: '必填，含 label、value、可选 disabled。' }, text('label', '选项组的可访问名称。'), text('name', '原生 radio 名称，默认自动生成。'), bool('disabled', '禁用整组。')],
+    events: [valueEvent]
+  },
+  {
+    id: 'tabs', name: 'Tabs', chinese: '标签页', group: '导航组件',
+    description: '页面内顶部标签页，支持方向键与可选的左右滑动切换。',
+    code: "const tab = ref('all')\nconst items = [{ name: 'all', label: '全部' }, { name: 'done', label: '已完成' }]\n\n<NmTabs v-model:value=\"tab\" :items=\"items\" swipeable>\n  <template #default=\"{ name }\">当前：{{ name }}</template>\n</NmTabs>",
+    props: [{ name: 'value', type: 'string | number', description: '必填，当前标签，必须匹配某个 item.name。' }, { name: 'items', type: 'TabsItem[]', description: '必填，含 name、label、可选 badge / disabled。' }, text('label', '标签栏的可访问名称。'), bool('swipeable', '在内容区左右滑动切换。')],
+    events: [valueEvent, { name: 'change', type: '(value) => void', description: '请求切换标签时触发。' }],
+    slots: [{ name: 'default', type: '{ name: string | number }', description: '只渲染当前标签的内容。' }]
+  },
+  {
+    id: 'swipe-cell', name: 'SwipeCell', chinese: '滑动单元格', group: '基础组件',
+    description: '左右滑动露出操作按钮，也可用方向键打开、Esc 关闭。',
+    code: "const open = ref<'left' | 'right' | null>(null)\n\n<NmSwipeCell v-model:value=\"open\">\n  <NmCell title=\"订单\" />\n  <template #right><NmButton type=\"error\" @click=\"remove\">删除</NmButton></template>\n</NmSwipeCell>",
+    props: [{ name: 'value', type: "'left' | 'right' | null", description: '必填，当前露出的一侧。' }, bool('disabled', '禁止手势和键盘打开。'), text('label', '可访问名称。')],
+    events: [{ ...valueEvent, description: '滑动、键盘、点击内容或点击操作时请求更新。' }],
+    slots: [defaultSlot, { name: 'left', type: '—', description: '右滑露出的操作。' }, { name: 'right', type: '—', description: '左滑露出的操作。' }]
+  },
+  {
+    id: 'image-preview', name: 'ImagePreview', chinese: '图片预览', group: '反馈组件',
+    description: '全屏看图，支持左右切换、双指缩放和双击缩放。',
+    code: "const show = ref(false)\nconst index = ref(0)\n\n<NmImagePreview v-model:show=\"show\" v-model:index=\"index\" :images=\"images\" />",
+    props: [bool('show', '必填，受控显示。', '—'), { name: 'images', type: 'string[]', description: '必填，图片地址。' }, number('index', '必填，当前图片下标。', '—'), bool('loop', '首尾循环切换。', 'true'), bool('closeOnEsc', 'Esc 关闭。', 'true'), bool('lockScroll', '锁定页面滚动。', 'true'), { name: 'to', type: 'string | HTMLElement', default: 'body', description: '传送目标。' }, number('zIndex', '层级。', '—')],
+    events: [{ name: 'update:show', type: '(show: boolean) => void', description: '请求关闭。' }, { name: 'update:index', type: '(index: number) => void', description: '请求切换图片。' }]
+  },
+  {
+    id: 'time-picker', name: 'TimePicker', chinese: '时间选择器', group: '高级组件',
+    description: '基于 Picker 的时、分（可选秒）滚动选择。',
+    code: "const time = ref<string | null>('09:30')\n\n<NmTimePicker v-model:value=\"time\" min=\"09:00\" max=\"18:00\" @confirm=\"save\" />",
+    props: [{ name: 'value', type: 'string | null', description: '必填，HH:mm；showSeconds 时为 HH:mm:ss。' }, bool('showSeconds', '显示秒列。'), text('min', '最早时间，格式同 value。', "'00:00'"), text('max', '最晚时间，格式同 value。', "'23:59'"), text('defaultTime', '空值时显示的时间，默认当前时间。'), text('title', '工具栏标题。', "'选择时间'"), bool('showToolbar', '显示工具栏。', 'true'), bool('disabled', '禁止修改和确认。')],
+    events: [valueEvent, { name: 'confirm', type: '(value: string) => void', description: '确认时间。' }, { name: 'cancel', type: '() => void', description: '取消。' }]
   },
   {
     id: 'stepper', name: 'Stepper', chinese: '步进器', group: '表单组件',

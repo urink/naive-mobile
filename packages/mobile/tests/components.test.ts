@@ -54,6 +54,14 @@ describe('mobile interactions', () => {
     expect(wrapper.emitted('update:value')).toEqual([['Naive']])
   })
 
+  it.each([['number', 'decimal'], ['tel', 'tel']] as const)('requests the %s keyboard while keeping a string value', async (type, inputmode) => {
+    const wrapper = mount(NmField, { props: { label: '号码', value: '', type } })
+    const input = wrapper.get('input')
+    expect(input.attributes('inputmode')).toBe(inputmode)
+    await input.setValue('007')
+    expect(wrapper.emitted('update:value')).toEqual([['007']])
+  })
+
   it('searches the latest controlled value on Enter and emits clear', async () => {
     const wrapper = mount(NmSearch, { props: { value: '组件', label: '搜索组件' } })
     await wrapper.get('input').trigger('keydown', { key: 'Enter' })
