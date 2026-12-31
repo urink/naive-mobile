@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@lucide/vue": "^1.97.0",
+    "@types/node": "^24.19.5",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vue/test-utils": "^2.4.6",
     "jsdom": "^26.1.0",
