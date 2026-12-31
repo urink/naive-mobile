@@ -1,0 +1,42 @@
+import type { Component } from 'vue'
+
+export type MobileValue = string | number
+
+export interface TabBarItem {
+  name: MobileValue
+  label: string
+  icon?: Component
+  badge?: string | number
+  disabled?: boolean
+}
+
+export type PopupPlacement = 'top' | 'bottom' | 'left' | 'right' | 'center'
+export type PopupCloseReason = 'mask' | 'esc' | 'close'
+
+export interface ActionSheetOption {
+  name: string
+  description?: string
+  disabled?: boolean
+  loading?: boolean
+  danger?: boolean
+}
+
+export type ToastType = 'default' | 'success' | 'error' | 'loading'
+export type ToastPosition = 'top' | 'center' | 'bottom'
+export interface ToastOptions {
+  content: string
+  type?: ToastType
+  duration?: number
+  closable?: boolean
+}
+export interface ToastHandle {
+  id: string
+  destroy: () => void
+}
+export interface ToastApi {
+  create: (options: ToastOptions | string) => ToastHandle
+  success: (content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle
+  error: (content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle
+  loading: (content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle
+  destroyAll: () => void
+}

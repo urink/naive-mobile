@@ -1,0 +1,12 @@
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+
+export default defineConfig({
+  plugins: [vue()],
+  resolve: {
+    alias: {
+      '@naive-mobile/components/style.css': new URL('../../packages/mobile/src/style.css', import.meta.url).pathname,
+      '@naive-mobile/components': new URL('../../packages/mobile/src/index.ts', import.meta.url).pathname
+    }
+  }
+})
