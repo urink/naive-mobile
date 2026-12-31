@@ -5,7 +5,7 @@ import {
   NmBadge, NmButton, NmCell, NmCellGroup, NmCheckbox, NmDivider,
   NmConfigProvider, NmEmpty, NmField, NmIcon, NmLoading, NmNavBar, NmRadio, NmSearch,
   NmStepper, NmSwitch, NmTabBar, NmTag, NmToastProvider
-} from '@urink-core/naive-mobile'
+} from 'naive-mobile'
 import FeedbackDemo from './FeedbackDemo.vue'
 import AdvancedDemo from './AdvancedDemo.vue'
 import DataDemo from './DataDemo.vue'

@@ -7,13 +7,12 @@
     "dev": "pnpm --filter @naive-mobile/docs dev",
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit",
-    "build": "pnpm --filter @urink-core/naive-mobile build && pnpm --filter @naive-mobile/docs build",
+    "build": "pnpm --filter naive-mobile build && pnpm --filter @naive-mobile/docs build",
     "build:docs": "pnpm --filter @naive-mobile/docs build",
     "preview:docs": "pnpm --filter @naive-mobile/docs preview"
   },
   "devDependencies": {
     "@lucide/vue": "^1.97.0",
-    "@types/node": "^24.19.5",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vue/test-utils": "^2.4.6",
     "jsdom": "^26.1.0",

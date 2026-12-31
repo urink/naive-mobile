@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Code, Layers, Smartphone } from '@lucide/vue'
-import { NmButton, NmCalendar, NmDatePicker, NmIcon, NmPicker, NmPopup, NmSwipe } from '@urink-core/naive-mobile'
-import type { CalendarValue, PickerColumn, PickerValue } from '@urink-core/naive-mobile'
+import { NmButton, NmCalendar, NmDatePicker, NmIcon, NmPicker, NmPopup, NmSwipe } from 'naive-mobile'
+import type { CalendarValue, PickerColumn, PickerValue } from 'naive-mobile'
 
 defineProps<{ componentId: string; overlayTo?: HTMLElement }>()
 const pickerValue = ref<PickerValue>(['sh', 'standard'])

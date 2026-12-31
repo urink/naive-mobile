@@ -11,9 +11,6 @@ importers:
       '@lucide/vue':
         specifier: ^1.97.0
         version: 1.97.0(vue@3.5.48(typescript@5.9.3))
-      '@types/node':
-        specifier: ^24.19.5
-        version: 24.19.5
       '@vitejs/plugin-vue':
         specifier: ^6.0.0
         version: 6.1.2(vite@7.3.8(@types/node@24.19.5))(vue@3.5.48(typescript@5.9.3))
@@ -50,7 +47,7 @@ importers:
       '@lucide/vue':
         specifier: ^1.97.0
         version: 1.97.0(vue@3.5.48(typescript@6.0.3))
-      '@urink-core/naive-mobile':
+      naive-mobile:
         specifier: workspace:*
         version: link:../../packages/mobile
       naive-ui:
@@ -1727,6 +1724,7 @@ snapshots:
   '@types/node@24.19.5':
     dependencies:
       undici-types: 7.24.6
+    optional: true
 
   '@vitejs/plugin-vue@6.1.2(vite@7.3.8(@types/node@24.19.5))(vue@3.5.48(typescript@5.9.3))':
     dependencies:
@@ -2490,7 +2488,8 @@ snapshots:
 
   ufo@1.6.4: {}
 
-  undici-types@7.24.6: {}
+  undici-types@7.24.6:
+    optional: true
 
   vdirs@0.1.8(vue@3.5.48(typescript@5.9.3)):
     dependencies:
