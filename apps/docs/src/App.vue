@@ -4,7 +4,7 @@ import { darkTheme } from 'naive-ui'
 import { ArrowRight, Check, Code, Layers, Menu, Moon, Search, Smartphone, Sun, X } from '@lucide/vue'
 import { NmConfigProvider, NmIcon, NmNavBar, NmTag } from '@urink-core/naive-mobile'
 import ComponentDemo from './ComponentDemo.vue'
-import { components, groups, individualCode, installCode, themeCode, usageCode } from './catalog'
+import { components, groups, individualCode, installCode, pagesCode, themeCode, usageCode } from './catalog'
 import packageInfo from '../../../packages/mobile/package.json'
 
 const knownPages = new Set(['guide', 'theme', 'roadmap', ...components.map(item => item.id)])
@@ -148,6 +148,10 @@ async function copyCode() {
             <h2 class="import-heading">按组件路径导入</h2>
             <pre class="code-block">{{ individualCode }}</pre>
             <p class="doc-note">命名导入同样支持 tree-shaking。无论哪种导入方式，都需要显式导入全局样式。vue 和 naive-ui 是 peerDependencies，使用应用中的同一份实例。</p>
+            <h2 class="import-heading">部署 GitHub Pages 文档</h2>
+            <p class="page-description">在 GitHub 仓库 Settings → Pages 中，将 Source 设为 GitHub Actions。提交工作流 .github/workflows/pages.yml 后，推送 main 分支会自动部署，也可在 Actions 中手动运行 Deploy Docs。</p>
+            <pre class="code-block">{{ pagesCode }}</pre>
+            <p class="doc-note">工作流读取 configure-pages 的 base_path，自动适配仓库子路径、用户名站点和自定义域名；本地默认使用根路径。文档使用 hash 导航，无需 SPA 路由回退。不要提交 dist 产物，工作流会构建并上传 apps/docs/dist；文档演示不提供真实上传服务。</p>
           </template>
           <p v-if="doc?.note" class="doc-note">{{ doc.note }}</p>
           <template v-if="doc">

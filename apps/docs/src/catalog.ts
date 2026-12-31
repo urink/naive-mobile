@@ -330,6 +330,17 @@ pnpm test
 pnpm typecheck
 pnpm build`
 
+export const pagesCode = `# 仅构建、预览文档，不发布 npm 包
+pnpm build:docs
+pnpm preview:docs
+
+# 本地模拟仓库子路径，替换 your-repo 为实际路径
+VITE_BASE_PATH=/your-repo/ pnpm build:docs
+VITE_BASE_PATH=/your-repo/ pnpm preview:docs
+
+# 默认预览地址，端口以命令输出为准
+# http://127.0.0.1:4173/your-repo/#guide`
+
 export const usageCode = `import { NmConfigProvider, NmButton } from '@urink-core/naive-mobile'
 import '@urink-core/naive-mobile/style.css'
 

@@ -7,7 +7,9 @@
     "dev": "pnpm --filter @naive-mobile/docs dev",
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit",
-    "build": "pnpm --filter @urink-core/naive-mobile build && pnpm --filter @naive-mobile/docs build"
+    "build": "pnpm --filter @urink-core/naive-mobile build && pnpm --filter @naive-mobile/docs build",
+    "build:docs": "pnpm --filter @naive-mobile/docs build",
+    "preview:docs": "pnpm --filter @naive-mobile/docs preview"
   },
   "devDependencies": {
     "@lucide/vue": "^1.97.0",
