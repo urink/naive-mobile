@@ -9,6 +9,7 @@ import {
 import FeedbackDemo from './FeedbackDemo.vue'
 import AdvancedDemo from './AdvancedDemo.vue'
 import DataDemo from './DataDemo.vue'
+import PhaseFiveDemo from './PhaseFiveDemo.vue'
 
 defineProps<{ componentId: string; overlayTo?: HTMLElement }>()
 const text = ref('')
@@ -37,6 +38,9 @@ function save() {
   <div class="component-demo">
     <template v-if="['pull-refresh', 'infinite-list', 'upload'].includes(componentId)">
       <DataDemo :component-id="componentId" />
+    </template>
+    <template v-else-if="['checkbox-group', 'radio-group', 'tabs', 'swipe-cell', 'image-preview', 'time-picker'].includes(componentId)">
+      <PhaseFiveDemo :component-id="componentId" :overlay-to="overlayTo" />
     </template>
     <template v-else-if="['picker', 'date-picker', 'calendar', 'swipe'].includes(componentId)">
       <AdvancedDemo :component-id="componentId" :overlay-to="overlayTo" />
@@ -114,7 +118,7 @@ function save() {
     </template>
     <template v-else-if="componentId === 'field'">
       <NmField v-model:value="text" label="昵称" placeholder="输入你的昵称" required hint="2–20 个字符" />
-      <NmField value="" label="手机号" placeholder="输入手机号" error="请输入有效手机号" :input-props="{ inputmode: 'tel' }" />
+      <NmField value="" label="手机号" placeholder="输入手机号" type="tel" error="请输入有效手机号" />
       <NmField value="Naive 用户" label="用户名" readonly />
       <NmField v-model:value="remark" label="备注" type="textarea" placeholder="写点什么…" />
     </template>

@@ -118,7 +118,8 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          packages=(npm-package/*.tgz)
+          # The leading ./ stops npm from reading "npm-package/file.tgz" as a GitHub owner/repo shorthand.
+          packages=(./npm-package/*.tgz)
           if [ "${#packages[@]}" -ne 1 ]; then
             echo "Expected exactly one verified package tarball" >&2
             exit 1

@@ -101,12 +101,12 @@ const toast = useToast()
 
 | 分类 | 组件 |
 | --- | --- |
-| 基础 | ConfigProvider、Button、Icon、Cell、CellGroup |
-| 导航 | NavBar、TabBar |
+| 基础 | ConfigProvider、Button、Icon、Cell、CellGroup、SwipeCell |
+| 导航 | NavBar、TabBar、Tabs |
 | 展示 | Badge、Tag、Divider、Empty、Loading |
-| 表单 | Search、Field、Switch、Checkbox、Radio、Stepper |
-| 反馈 | Popup、ActionSheet、Dialog、Toast、ToastProvider |
-| 高级 | Picker、DatePicker、Calendar、Swipe |
+| 表单 | Search、Field、Switch、Checkbox、CheckboxGroup、Radio、RadioGroup、Stepper |
+| 反馈 | Popup、ActionSheet、Dialog、Toast、ToastProvider、ImagePreview |
+| 高级 | Picker、DatePicker、TimePicker、Calendar、Swipe |
 | 数据 | PullRefresh、InfiniteList、Upload |
 
 图标使用 [`@lucide/vue`](https://lucide.dev/)。如果应用代码直接导入图标，请把它加为应用自己的依赖。
