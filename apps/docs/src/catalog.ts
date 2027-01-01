@@ -70,7 +70,7 @@ export const components: ComponentDoc[] = [
   },
   {
     id: 'picker', name: 'Picker', chinese: '滚动选择器', group: '高级组件',
-    description: '受控多列选择器。44px 选项、滚动吸附与方向键选择，支持禁用项、空列、确认和取消。',
+    description: '受控多列滚轮选择器。选中行固定在中间，其余选项在渐变遮罩下滚动；支持方向键、禁用项、空列、确认和取消。',
     code: "const value = ref(['sh', 'standard'])\nconst columns = [\n  { label: '城市', options: [{ label: '上海', value: 'sh' }, { label: '北京', value: 'bj' }] },\n  { label: '配送', options: [{ label: '标准配送', value: 'standard' }, { label: '快速配送', value: 'express' }] }\n]\n\n<NmPicker v-model:value=\"value\" :columns=\"columns\" @confirm=\"onConfirm\" @cancel=\"onCancel\" />",
     props: [
       { name: 'value', type: '(string | number | null)[]', description: '必填，长度与 columns 一致；null 表示该列尚未选择。' },
@@ -92,8 +92,8 @@ export const components: ComponentDoc[] = [
   },
   {
     id: 'calendar', name: 'Calendar', chinese: '日历', group: '高级组件',
-    description: '单选或完整日期范围选择，支持月份切换、禁用日期和键盘导航。范围中的不可选日期不会被静默跨过。',
-    code: "const value = ref(null)\nconst month = ref('2027-01')\n\n<NmCalendar v-model:value=\"value\" v-model:month=\"month\" mode=\"range\"\n  min=\"2027-01-01\" max=\"2027-01-31\"\n  :disabled-date=\"date => date === '2027-01-15'\"\n  show-confirm @confirm=\"onConfirm\" @invalid=\"onInvalid\"\n/>",
+    description: '单选或完整日期范围选择，支持按月（可左右滑动）、按年月或平铺三种切换模式，以及禁用日期和键盘导航。范围中的不可选日期不会被静默跨过。',
+    code: "const value = ref(null)\nconst month = ref('2027-01')\n\n<NmCalendar v-model:value=\"value\" v-model:month=\"month\" mode=\"range\"\n  min=\"2027-01-01\" max=\"2027-01-31\"\n  :disabled-date=\"date => date === '2027-01-15'\"\n  show-confirm @confirm=\"onConfirm\" @invalid=\"onInvalid\"\n/>\n\n<!-- 切换模式：month（默认）、year-month、none（平铺） -->\n<NmCalendar v-model:value=\"date\" switch-mode=\"year-month\" />\n<NmCalendar v-model:value=\"date\" switch-mode=\"none\" height=\"400px\" />",
     props: [
       { name: 'value', type: 'string | [string, string] | null', description: '必填，单选为日期字符串，范围为有序双日期数组，空值为 null。' },
       { name: 'mode', type: "'single' | 'range'", default: "'single'", description: '选择模式。' },
@@ -507,6 +507,7 @@ pnpm install
 pnpm dev
 
 # 验证与构建
+pnpm lint
 pnpm test
 pnpm typecheck
 pnpm build`
@@ -530,10 +531,10 @@ npm publish --access public --registry=https://registry.npmjs.org
 cd ../..
 
 # 配置 Trusted Publisher 后，后续发布先提高子包版本
-# 例如将 packages/mobile/package.json 的 version 改为 0.4.1
-# 提交版本变更，再创建完全匹配的标签
-git tag v0.4.1
-git push origin v0.4.1
+# 修改 packages/mobile/package.json 的 version，并在 CHANGELOG.md 记录变更
+# 提交后创建与版本完全匹配的标签（将 x.y.z 换成实际版本）
+git tag vx.y.z
+git push origin vx.y.z
 
 # 仅验证：Actions → Publish npm Package → Run workflow
 # 保持 dry_run=true，不会实际发布`
@@ -549,6 +550,34 @@ export const individualCode = `// 单组件路径导入（默认导出）
 import NmButton from 'naive-mobile/components/Button'
 import NmConfigProvider from 'naive-mobile/components/ConfigProvider'
 import 'naive-mobile/style.css'`
+
+export const resolverCode = `// vite.config.ts，需安装 unplugin-vue-components
+import vue from '@vitejs/plugin-vue'
+import Components from 'unplugin-vue-components/vite'
+import { NaiveMobileResolver } from 'naive-mobile/resolver'
+
+export default defineConfig({
+  plugins: [vue(), Components({ resolvers: [NaiveMobileResolver()] })]
+})`
+
+export const imperativeCode = `// App.vue
+<NmConfigProvider>
+  <NmToastProvider>
+    <NmDialogProvider>
+      <Page />
+    </NmDialogProvider>
+  </NmToastProvider>
+</NmConfigProvider>
+
+// Page.vue <script setup>
+import { useNmDialog, useToast } from 'naive-mobile'
+
+const dialog = useNmDialog()
+const toast = useToast()
+
+async function remove() {
+  if (await dialog.confirm({ title: '删除订单？' })) toast.success('已删除')
+}`
 
 export const themeCode = `import { darkTheme, NConfigProvider } from 'naive-ui'
 import { NmConfigProvider, NmCell } from 'naive-mobile'

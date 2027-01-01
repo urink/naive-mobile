@@ -4,7 +4,7 @@ import { darkTheme } from 'naive-ui'
 import { ArrowRight, Check, Code, Layers, Menu, Moon, Search, Smartphone, Sun, X } from '@lucide/vue'
 import { NmConfigProvider, NmIcon, NmNavBar, NmTag } from 'naive-mobile'
 import ComponentDemo from './ComponentDemo.vue'
-import { components, groups, individualCode, installCode, pagesCode, publishCode, themeCode, usageCode } from './catalog'
+import { components, groups, imperativeCode, individualCode, installCode, pagesCode, publishCode, resolverCode, themeCode, usageCode } from './catalog'
 import packageInfo from '../../../packages/mobile/package.json'
 
 const knownPages = new Set(['guide', 'theme', 'roadmap', ...components.map(item => item.id)])
@@ -96,7 +96,7 @@ async function copyCode() {
           </template>
           <p v-if="!filtered.length" class="sidebar-empty">没有匹配的组件</p>
         </nav>
-        <div class="sidebar-footer"><span class="small-dot" />{{ components.length }} 个组件 · 第七阶段</div>
+        <div class="sidebar-footer"><span class="small-dot" />{{ components.length }} 个组件 · 第八阶段</div>
       </aside>
 
       <main id="main-content" class="workspace" tabindex="-1">
@@ -142,6 +142,7 @@ async function copyCode() {
               <section><NmTag type="success">阶段 05 · 已完成</NmTag><h2>常用移动交互</h2><p>CheckboxGroup、RadioGroup、Tabs、SwipeCell、ImagePreview、TimePicker，Field 支持 number / tel。</p></section>
               <section><NmTag type="success">阶段 06 · 已完成</NmTag><h2>页面布局与输入扩展</h2><p>Sticky、IndexBar、NoticeBar、DropdownMenu、FloatingButton、NumberKeyboard、PasswordInput、SubmitBar。</p></section>
               <section><NmTag type="success">阶段 07 · 已完成</NmTag><h2>移动端封装</h2><p>Form 表单校验、Slider、Rate、Progress、Steps、Collapse、Skeleton、Cascader。</p></section>
+              <section><NmTag type="success">阶段 08 · 已完成</NmTag><h2>打磨与发布准备</h2><p>MIT 许可证、NmField 接入表单校验、滑块无障碍、级联异步加载、更新日志与 lint、按需引入解析器；选择器滚轮样式、日历切换模式、useNmDialog、信息与警告提示。</p></section>
             </div>
           </template>
 
@@ -152,6 +153,12 @@ async function copyCode() {
             <h2 class="import-heading">按组件路径导入</h2>
             <pre class="code-block">{{ individualCode }}</pre>
             <p class="doc-note">命名导入同样支持 tree-shaking。无论哪种导入方式，都需要显式导入全局样式。vue 和 naive-ui 是 peerDependencies，使用应用中的同一份实例。</p>
+            <h2 class="import-heading">自动按需引入</h2>
+            <pre class="code-block">{{ resolverCode }}</pre>
+            <p class="doc-note">配置后模板中使用 Nm 组件无需手写 import，样式自动引入；已全局引入样式时可传 NaiveMobileResolver({ importStyle: false })。useToast、useNmDialog 等函数仍需手动导入。</p>
+            <h2 class="import-heading">函数式调用</h2>
+            <pre class="code-block">{{ imperativeCode }}</pre>
+            <p class="doc-note">useToast 与 useNmDialog 需在对应 Provider 后代组件的 setup 中调用。完整 API 见 ToastProvider 与 DialogProvider。本项目使用 MIT 许可证，版本变更记录见组件包的 CHANGELOG.md。</p>
             <h2 class="import-heading">部署 GitHub Pages 文档</h2>
             <p class="page-description">在 GitHub 仓库 Settings → Pages 中，将 Source 设为 GitHub Actions。提交工作流 .github/workflows/pages.yml 后，推送 main 分支会自动部署，也可在 Actions 中手动运行 Deploy Docs。</p>
             <pre class="code-block">{{ pagesCode }}</pre>
