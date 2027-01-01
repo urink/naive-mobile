@@ -353,6 +353,69 @@ export const components: ComponentDoc[] = [
     events: [valueEvent, { name: 'confirm', type: '(value: string) => void', description: '确认时间。' }, { name: 'cancel', type: '() => void', description: '取消。' }]
   },
   {
+    id: 'sticky', name: 'Sticky', chinese: '吸顶容器', group: '基础组件',
+    description: '基于 CSS sticky 的吸顶容器，进入或离开吸顶状态时通知应用。',
+    code: '<NmSticky :offset-top="0" @change="fixed = $event">\n  <NmButton type="primary">吸顶按钮</NmButton>\n</NmSticky>',
+    props: [number('offsetTop', '吸顶时距离顶部的距离，单位 px。', '0'), number('zIndex', '层级。', '10'),     { name: 'scrollTarget', type: 'HTMLElement | string', description: '滚动容器或选择器，用于判断吸顶状态；默认最近的滚动父级或视口。' }],
+    events: [{ name: 'change', type: '(fixed: boolean) => void', description: '吸顶状态变化。' }],
+    slots: [defaultSlot],
+    note: 'CSS sticky 只在父元素范围内生效，父级设置 overflow: hidden 会使其失效。'
+  },
+  {
+    id: 'index-bar', name: 'IndexBar', chinese: '索引栏', group: '数据组件',
+    description: '分组列表与右侧字母索引，支持点击和上下拖动定位。',
+    code: '<NmIndexBar :indexes="[\'A\', \'B\']" height="360px">\n  <template #default="{ index }">\n    <NmCell v-for="name in contacts[index]" :key="name" :title="name" />\n  </template>\n</NmIndexBar>',
+    props: [{ name: 'indexes', type: 'string[]', description: '必填，分组索引，需唯一。' }, text('height', '组件高度，内部滚动。', "'360px'")],
+    events: [{ name: 'change', type: '(index: string) => void', description: '当前分组变化。' }],
+    slots: [{ name: 'default', type: '{ index: string }', description: '渲染对应分组内容。' }]
+  },
+  {
+    id: 'notice-bar', name: 'NoticeBar', chinese: '通知栏', group: '反馈组件',
+    description: '页面内的提示条，支持关闭和长文本滚动。',
+    code: '<NmNoticeBar v-model:show="show" text="系统将于今晚维护" closable scrollable />',
+    props: [text('text', '必填，通知内容。'), bool('show', '受控显示。', 'true'), bool('closable', '显示关闭按钮。'), bool('scrollable', '文本超出时滚动，否则换行。减少动画偏好下改为换行。'), number('speed', '滚动速度，px/s。', '50')],
+    events: [{ name: 'update:show', type: '(show: boolean) => void', description: '请求关闭。' }, { name: 'close', type: '() => void', description: '点击关闭。' }],
+    slots: [{ name: 'icon', type: '—', description: '自定义左侧图标。' }]
+  },
+  {
+    id: 'dropdown-menu', name: 'DropdownMenu', chinese: '下拉菜单', group: '导航组件',
+    description: '列表页常用的筛选与排序菜单。',
+    code: "const value = ref({ sort: 'default' })\nconst items = [{ name: 'sort', label: '排序', options: [{ label: '默认排序', value: 'default' }] }]\n\n<NmDropdownMenu v-model:value=\"value\" :items=\"items\" />",
+    props: [{ name: 'items', type: 'DropdownMenuItem[]', description: '必填，含 name、label、options、可选 disabled。' }, { name: 'value', type: 'Record<string, string | number>', description: '必填，按 name 保存已选值。' }, number('zIndex', '展开时层级。', '20')],
+    events: [valueEvent, { name: 'change', type: '(name: string, value) => void', description: '选择变化。' }]
+  },
+  {
+    id: 'floating-button', name: 'FloatingButton', chinese: '浮动按钮', group: '基础组件',
+    description: '固定在屏幕角落的主要操作按钮，可拖动。',
+    code: '<NmFloatingButton label="新建" draggable @click="create" />',
+    props: [text('label', '必填，可访问名称。'), { name: 'placement', type: "'bottom-right' | 'bottom-left'", default: "'bottom-right'", description: '初始位置。' }, number('gap', '距离侧边，px。', '16'), number('bottom', '距离底部，px。', '80'), bool('draggable', '允许拖动，限制在视口内。'), bool('disabled', '禁用。'), number('zIndex', '层级。', '50')],
+    events: [{ name: 'click', type: '(event: MouseEvent) => void', description: '点击；拖动结束不会触发。' }],
+    slots: [{ name: 'default', type: '—', description: '自定义图标，默认加号。' }]
+  },
+  {
+    id: 'number-keyboard', name: 'NumberKeyboard', chinese: '数字键盘', group: '表单组件',
+    description: '固定在底部的自定义数字键盘，适合金额和验证码输入。',
+    code: "const amount = ref('')\nconst show = ref(false)\n\n<NmNumberKeyboard v-model:show=\"show\" v-model:value=\"amount\" extra-key=\".\" :maxlength=\"10\" />",
+    props: [bool('show', '必填，受控显示。', '—'), text('value', '必填，当前内容。'), text('extraKey', "左下角按键，如 '.' 或 'X'；小数点只能输入一次。"), number('maxlength', '最大长度。', '—'), text('title', '键盘标题。'), text('closeText', '关闭按钮文字。', "'完成'"), { name: 'to', type: 'string | HTMLElement', default: 'body', description: '传送目标。' }, number('zIndex', '层级。', '2000')],
+    events: [valueEvent, { name: 'update:show', type: '(show: boolean) => void', description: '请求收起。' }, { name: 'input', type: '(key: string) => void', description: '按下字符键。' }, { name: 'delete', type: '() => void', description: '按下删除键。' }, { name: 'close', type: '() => void', description: '点击关闭。' }]
+  },
+  {
+    id: 'password-input', name: 'PasswordInput', chinese: '密码输入格', group: '表单组件',
+    description: '支付密码与验证码的分格展示，可配合 NumberKeyboard，也接受实体键盘。',
+    code: '<NmPasswordInput v-model:value="password" label="支付密码" @focus="show = true" @complete="submit" />\n<NmNumberKeyboard v-model:show="show" v-model:value="password" :maxlength="6" />',
+    props: [text('value', '必填，已输入内容。'), number('length', '格数。', '6'), bool('mask', '以圆点掩盖内容。', 'true'), text('label', '可访问名称。', "'密码'"), text('error', '错误信息。'), text('hint', '辅助说明。'), bool('disabled', '禁用。')],
+    events: [valueEvent, { name: 'complete', type: '(value: string) => void', description: '输入满格。' }, { name: 'focus', type: '() => void', description: '获得焦点，可用于打开键盘。' }, { name: 'blur', type: '() => void', description: '失去焦点。' }]
+  },
+  {
+    id: 'submit-bar', name: 'SubmitBar', chinese: '提交栏', group: '导航组件',
+    description: '订单合计与提交按钮。',
+    code: '<NmSubmitBar :price="199" button-text="结算" @submit="pay">\n  <NmCheckbox v-model:value="all" label="全选" />\n</NmSubmitBar>',
+    props: [number('price', '合计金额（元），省略则不显示。', '—'), text('label', '金额说明。', "'合计：'"), text('currency', '货币符号。', "'¥'"), number('decimals', '小数位。', '2'), text('buttonText', '按钮文字。', "'提交订单'"), text('tip', '上方提示。'), bool('disabled', '禁用提交。'), bool('loading', '提交中。'), bool('safeArea', '适配底部安全区。', 'true')],
+    events: [{ name: 'submit', type: '() => void', description: '点击提交按钮。' }],
+    slots: [defaultSlot, { name: 'tip', type: '—', description: '自定义提示。' }],
+    note: '组件不负责固定定位，应用自行控制布局。'
+  },
+  {
     id: 'stepper', name: 'Stepper', chinese: '步进器', group: '表单组件',
     description: '44px 加减操作、手动输入与键盘上下键。支持小数步长、上下限及显式无效输入事件。',
     code: "const count = ref(1)\n\n<NmStepper v-model:value=\"count\" :min=\"0\" :max=\"10\" label=\"数量\" @invalid=\"handleInvalid\" />",
