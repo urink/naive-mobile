@@ -36,11 +36,19 @@ export { default as NmTabs } from './components/Tabs.vue'
 export { default as NmSwipeCell } from './components/SwipeCell.vue'
 export { default as NmImagePreview } from './components/ImagePreview.vue'
 export { default as NmTimePicker } from './components/TimePicker.vue'
+export { default as NmSticky } from './components/Sticky.vue'
+export { default as NmIndexBar } from './components/IndexBar.vue'
+export { default as NmNoticeBar } from './components/NoticeBar.vue'
+export { default as NmDropdownMenu } from './components/DropdownMenu.vue'
+export { default as NmFloatingButton } from './components/FloatingButton.vue'
+export { default as NmNumberKeyboard } from './components/NumberKeyboard.vue'
+export { default as NmPasswordInput } from './components/PasswordInput.vue'
+export { default as NmSubmitBar } from './components/SubmitBar.vue'
 export { useToast } from './toast-context'
 export type {
   MobileValue, TabBarItem, PopupPlacement, PopupCloseReason, ActionSheetOption,
   ToastType, ToastPosition, ToastOptions, ToastHandle, ToastApi,
   PickerOption, PickerColumn, PickerValue, CalendarMode, CalendarValue,
   MobileUploadFile, UploadRequestContext, UploadResult, UploadRequest, MobileUploadInst,
-  SelectionOption, TabsItem, SwipeCellSide
+  SelectionOption, TabsItem, SwipeCellSide, DropdownMenuItem
 } from './types'

@@ -10,6 +10,7 @@ import FeedbackDemo from './FeedbackDemo.vue'
 import AdvancedDemo from './AdvancedDemo.vue'
 import DataDemo from './DataDemo.vue'
 import PhaseFiveDemo from './PhaseFiveDemo.vue'
+import PhaseSixDemo from './PhaseSixDemo.vue'
 
 defineProps<{ componentId: string; overlayTo?: HTMLElement }>()
 const text = ref('')
@@ -41,6 +42,9 @@ function save() {
     </template>
     <template v-else-if="['checkbox-group', 'radio-group', 'tabs', 'swipe-cell', 'image-preview', 'time-picker'].includes(componentId)">
       <PhaseFiveDemo :component-id="componentId" :overlay-to="overlayTo" />
+    </template>
+    <template v-else-if="['sticky', 'index-bar', 'notice-bar', 'dropdown-menu', 'floating-button', 'number-keyboard', 'password-input', 'submit-bar'].includes(componentId)">
+      <PhaseSixDemo :component-id="componentId" :overlay-to="overlayTo" />
     </template>
     <template v-else-if="['picker', 'date-picker', 'calendar', 'swipe'].includes(componentId)">
       <AdvancedDemo :component-id="componentId" :overlay-to="overlayTo" />

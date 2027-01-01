@@ -63,6 +63,12 @@ export interface TabsItem {
   disabled?: boolean
 }
 export type SwipeCellSide = 'left' | 'right'
+export interface DropdownMenuItem {
+  name: string
+  label: string
+  options: SelectionOption[]
+  disabled?: boolean
+}
 
 export type MobileUploadFile = UploadFileInfo
 export interface UploadRequestContext {

@@ -96,7 +96,7 @@ async function copyCode() {
           </template>
           <p v-if="!filtered.length" class="sidebar-empty">没有匹配的组件</p>
         </nav>
-        <div class="sidebar-footer"><span class="small-dot" />{{ components.length }} 个组件 · 第五阶段</div>
+        <div class="sidebar-footer"><span class="small-dot" />{{ components.length }} 个组件 · 第六阶段</div>
       </aside>
 
       <main id="main-content" class="workspace" tabindex="-1">
@@ -139,8 +139,8 @@ async function copyCode() {
               <section><NmTag type="success">阶段 02 · 已完成</NmTag><h2>反馈与浮层</h2><p>Popup、ActionSheet、Toast、ToastProvider、Dialog 与 useToast；焦点管理、滚动锁定、异步确认与退出交互。</p></section>
               <section><NmTag type="success">阶段 03 · 已完成</NmTag><h2>高级选择与手势</h2><p>Picker 滚动选择、DatePicker 日期联动、Calendar 单选/范围与 Swipe 触控轮播。</p></section>
               <section><NmTag type="success">阶段 04 · 已完成</NmTag><h2>数据与上传</h2><p>PullRefresh 顶部刷新、InfiniteList 自动/手动加载、Upload 校验与可取消请求。</p></section>
-              <section><NmTag type="success">阶段 05 · 当前交付</NmTag><h2>常用移动交互</h2><p>CheckboxGroup、RadioGroup、Tabs、SwipeCell、ImagePreview、TimePicker，Field 支持 number / tel。</p></section>
-              <section><NmTag>阶段 06 · 计划中</NmTag><h2>页面布局与输入扩展</h2><p>Sticky、IndexBar、NoticeBar、DropdownMenu、FloatingButton、NumberKeyboard、PasswordInput、SubmitBar。</p></section>
+              <section><NmTag type="success">阶段 05 · 已完成</NmTag><h2>常用移动交互</h2><p>CheckboxGroup、RadioGroup、Tabs、SwipeCell、ImagePreview、TimePicker，Field 支持 number / tel。</p></section>
+              <section><NmTag type="success">阶段 06 · 当前交付</NmTag><h2>页面布局与输入扩展</h2><p>Sticky、IndexBar、NoticeBar、DropdownMenu、FloatingButton、NumberKeyboard、PasswordInput、SubmitBar。</p></section>
               <section><NmTag>阶段 07 · 计划中</NmTag><h2>移动端封装</h2><p>表单校验、滑块、评分、进度条、步骤条、折叠面板、骨架屏、级联选择。目前可直接使用 Naive UI 对应组件。</p></section>
             </div>
           </template>
