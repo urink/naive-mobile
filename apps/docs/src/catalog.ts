@@ -416,6 +416,64 @@ export const components: ComponentDoc[] = [
     note: '组件不负责固定定位，应用自行控制布局。'
   },
   {
+    id: 'form', name: 'Form', chinese: '表单校验', group: '表单组件',
+    description: 'NmForm 与 NmFormItem 封装 Naive UI 表单校验，标签置顶，适合窄屏。',
+    code: "const model = reactive({ name: '' })\nconst rules = { name: { required: true, message: '请输入姓名' } }\n\n<NmForm :model=\"model\" :rules=\"rules\" @submit=\"save\">\n  <NmFormItem label=\"姓名\" path=\"name\"><NInput v-model:value=\"model.name\" /></NmFormItem>\n  <NmButton native-type=\"submit\" type=\"primary\" block>提交</NmButton>\n</NmForm>",
+    props: [{ name: 'model', type: 'Record<string, unknown>', description: 'NmForm 必填，表单数据。' }, { name: 'rules', type: 'FormRules', description: 'Naive UI 校验规则。' }, bool('disabled', '禁用表单内的 Naive 控件。'), text('path', 'NmFormItem：校验字段路径。'), text('label', 'NmFormItem：标签。'), bool('required', 'NmFormItem：显示必填标记；默认按规则判断。')],
+    events: [{ name: 'submit', type: '() => void', description: '原生提交且校验通过。' }, { name: 'failed', type: '(errors: FormValidationError[]) => void', description: '原生提交但校验未通过。' }],
+    slots: [defaultSlot],
+    methods: [{ name: 'validate()', type: '() => Promise<boolean>', description: '校验并返回是否通过。' }, { name: 'restoreValidation()', type: '() => void', description: '清除校验状态。' }],
+    note: 'NmFormItem 内放 Naive UI 控件或 NmSlider、NmRate。NmField 自带标签和错误提示，不要嵌套在 NmFormItem 中。'
+  },
+  {
+    id: 'slider', name: 'Slider', chinese: '滑块', group: '表单组件',
+    description: '加大触控区域的 Naive UI 滑块，支持区间。',
+    code: '<NmSlider v-model:value="volume" label="音量" show-value />\n<NmSlider v-model:value="price" label="价格" range :max="1000" />',
+    props: [{ name: 'value', type: 'number | [number, number]', description: '必填；range 时为两个值。' }, text('label', '必填，可访问名称。'), number('min', '最小值。', '0'), number('max', '最大值。', '100'), number('step', '步长。', '1'), bool('range', '区间选择。'), bool('disabled', '禁用。'), bool('showValue', '右侧显示当前值。')],
+    events: [valueEvent]
+  },
+  {
+    id: 'rate', name: 'Rate', chinese: '评分', group: '表单组件',
+    description: '星级评分，补充了键盘操作。',
+    code: '<NmRate v-model:value="score" label="服务评分" allow-half clearable />',
+    props: [number('value', '必填，当前分值。', '—'), text('label', '必填，可访问名称。'), number('count', '星数。', '5'), bool('allowHalf', '允许半星。'), bool('clearable', '再次点击清零。'), bool('readonly', '只读。'), bool('disabled', '禁用。')],
+    events: [valueEvent]
+  },
+  {
+    id: 'cascader', name: 'Cascader', chinese: '级联选择', group: '高级组件',
+    description: '逐级列表选择，适合省市区等层级数据，可放入 Popup。',
+    code: '<NmCascader v-model:value="area" :options="options" @finish="close" />',
+    props: [{ name: 'options', type: 'CascaderOption[]', description: '必填，含 label、value、可选 disabled / children；同级 value 唯一。' }, { name: 'value', type: '(string | number)[]', description: '必填，从根到叶的路径；未选择为空数组。' }, text('placeholder', '未选层级的标签。', "'请选择'")],
+    events: [valueEvent, { name: 'change', type: '(path) => void', description: '任一层级被点击。' }, { name: 'finish', type: '(value, options: CascaderOption[]) => void', description: '选中叶子节点。' }]
+  },
+  {
+    id: 'progress', name: 'Progress', chinese: '进度条', group: '展示组件',
+    description: '线形与环形进度。',
+    code: '<NmProgress :percentage="60" label="上传进度" />\n<NmProgress :percentage="75" label="完成度" type="circle" />',
+    props: [number('percentage', '必填，0–100，超出时截断。', '—'), text('label', '必填，可访问名称。'), { name: 'type', type: "'line' | 'circle'", default: "'line'", description: '样式。' }, { name: 'status', type: "'default' | 'success' | 'error' | 'warning' | 'info'", default: "'default'", description: '状态色。' }, bool('showIndicator', '显示数值。', 'true')]
+  },
+  {
+    id: 'steps', name: 'Steps', chinese: '步骤条', group: '展示组件',
+    description: '展示流程进度，默认纵向。',
+    code: "const items = [{ title: '下单' }, { title: '发货', description: '仓库处理中' }]\n\n<NmSteps :items=\"items\" :current=\"2\" />",
+    props: [{ name: 'items', type: 'StepsItem[]', description: '必填，含 title、可选 description。' }, number('current', '必填，当前步骤，从 1 开始。', '—'), { name: 'direction', type: "'vertical' | 'horizontal'", default: "'vertical'", description: '方向。' }, { name: 'status', type: "'process' | 'finish' | 'error' | 'wait'", default: "'process'", description: '当前步骤状态。' }]
+  },
+  {
+    id: 'collapse', name: 'Collapse', chinese: '折叠面板', group: '展示组件',
+    description: '按需展开内容，支持手风琴模式。',
+    code: "const open = ref(['delivery'])\nconst items = [{ name: 'delivery', title: '配送说明' }]\n\n<NmCollapse v-model:value=\"open\" :items=\"items\" accordion>\n  <template #default=\"{ name }\">{{ content[name] }}</template>\n</NmCollapse>",
+    props: [{ name: 'items', type: 'CollapseItem[]', description: '必填，含 name、title、可选 disabled。' }, { name: 'value', type: '(string | number)[]', description: '必填，已展开项。' }, bool('accordion', '同时只展开一项。')],
+    events: [valueEvent],
+    slots: [{ name: 'default', type: '{ name: string | number }', description: '渲染对应面板内容。' }]
+  },
+  {
+    id: 'skeleton', name: 'Skeleton', chinese: '骨架屏', group: '展示组件',
+    description: '内容加载前的占位。',
+    code: '<NmSkeleton :loading="loading" avatar :rows="2">\n  <NmCell title="内容" />\n</NmSkeleton>',
+    props: [bool('loading', '必填，显示占位。', '—'), number('rows', '段落行数。', '3'), bool('avatar', '显示头像占位。'), bool('title', '显示标题占位。', 'true'), text('label', '可访问名称。', "'内容加载中'")],
+    slots: [{ name: 'default', type: '—', description: '加载完成后的内容。' }]
+  },
+  {
     id: 'stepper', name: 'Stepper', chinese: '步进器', group: '表单组件',
     description: '44px 加减操作、手动输入与键盘上下键。支持小数步长、上下限及显式无效输入事件。',
     code: "const count = ref(1)\n\n<NmStepper v-model:value=\"count\" :min=\"0\" :max=\"10\" label=\"数量\" @invalid=\"handleInvalid\" />",

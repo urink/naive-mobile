@@ -44,11 +44,20 @@ export { default as NmFloatingButton } from './components/FloatingButton.vue'
 export { default as NmNumberKeyboard } from './components/NumberKeyboard.vue'
 export { default as NmPasswordInput } from './components/PasswordInput.vue'
 export { default as NmSubmitBar } from './components/SubmitBar.vue'
+export { default as NmForm } from './components/Form.vue'
+export { default as NmFormItem } from './components/FormItem.vue'
+export { default as NmSlider } from './components/Slider.vue'
+export { default as NmRate } from './components/Rate.vue'
+export { default as NmProgress } from './components/Progress.vue'
+export { default as NmSteps } from './components/Steps.vue'
+export { default as NmCollapse } from './components/Collapse.vue'
+export { default as NmSkeleton } from './components/Skeleton.vue'
+export { default as NmCascader } from './components/Cascader.vue'
 export { useToast } from './toast-context'
 export type {
   MobileValue, TabBarItem, PopupPlacement, PopupCloseReason, ActionSheetOption,
   ToastType, ToastPosition, ToastOptions, ToastHandle, ToastApi,
   PickerOption, PickerColumn, PickerValue, CalendarMode, CalendarValue,
   MobileUploadFile, UploadRequestContext, UploadResult, UploadRequest, MobileUploadInst,
-  SelectionOption, TabsItem, SwipeCellSide, DropdownMenuItem
+  SelectionOption, TabsItem, SwipeCellSide, DropdownMenuItem, StepsItem, CollapseItem, CascaderOption
 } from './types'

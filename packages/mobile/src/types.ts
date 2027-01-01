@@ -63,6 +63,18 @@ export interface TabsItem {
   disabled?: boolean
 }
 export type SwipeCellSide = 'left' | 'right'
+export interface StepsItem {
+  title: string
+  description?: string
+}
+export interface CollapseItem {
+  name: MobileValue
+  title: string
+  disabled?: boolean
+}
+export interface CascaderOption extends SelectionOption {
+  children?: CascaderOption[]
+}
 export interface DropdownMenuItem {
   name: string
   label: string
