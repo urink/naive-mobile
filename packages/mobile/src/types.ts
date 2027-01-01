@@ -74,6 +74,8 @@ export interface CollapseItem {
 }
 export interface CascaderOption extends SelectionOption {
   children?: CascaderOption[]
+  /** With `load`, marks an option that has no children to fetch. */
+  leaf?: boolean
 }
 export interface DropdownMenuItem {
   name: string

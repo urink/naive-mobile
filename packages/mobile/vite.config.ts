@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [vue(), dts({ tsconfigPath: './tsconfig.json', entryRoot: 'src' })],
   build: {
     lib: {
-      entry: 'src/index.ts',
+      entry: ['src/index.ts', 'src/resolver.ts'],
       formats: ['es'],
       cssFileName: 'style'
     },

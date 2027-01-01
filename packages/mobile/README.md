@@ -95,6 +95,33 @@ const toast = useToast()
 </template>
 ```
 
+### 在表单中校验
+
+`NmField` 设置 `path` 后参与 `NmForm` 校验，规则错误显示在输入框下方。
+
+```vue
+<NmForm :model="model" :rules="{ name: { required: true, message: '请输入姓名' } }" @submit="save">
+  <NmField v-model:value="model.name" path="name" label="姓名" />
+  <NmButton native-type="submit" type="primary" block>提交</NmButton>
+</NmForm>
+```
+
+### 自动按需引入
+
+配合 [`unplugin-vue-components`](https://github.com/unplugin/unplugin-vue-components) 可以不写 `import`：
+
+```ts
+// vite.config.ts
+import Components from 'unplugin-vue-components/vite'
+import { NaiveMobileResolver } from 'naive-mobile/resolver'
+
+export default defineConfig({
+  plugins: [vue(), Components({ resolvers: [NaiveMobileResolver()] })]
+})
+```
+
+样式会自动引入；已经全局引入过样式时可传 `NaiveMobileResolver({ importStyle: false })`。
+
 ## 组件
 
 导入时组件名带 `Nm` 前缀，例如 `NmButton`。

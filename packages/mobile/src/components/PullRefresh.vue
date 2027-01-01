@@ -26,17 +26,17 @@ const threshold = computed(() => {
 })
 const ready = computed(() => distance.value >= threshold.value)
 const displayedDistance = computed(() => props.refreshing ? 60 : distance.value)
-let scrollTarget: HTMLElement | null = null
+let scroller: HTMLElement | null = null
 let gesture: { id: number; x: number; y: number; source: 'pointer' | 'touch'; direction: 'pending' | 'pull' | 'other' } | undefined
 let suppressUntil = 0
 let mounted = false
 
 function readTop() {
-  return scrollTarget ? scrollTarget.scrollTop : window.scrollY || document.scrollingElement?.scrollTop || 0
+  return scroller ? scroller.scrollTop : window.scrollY || document.scrollingElement?.scrollTop || 0
 }
 function bindScrollTarget() {
   if (!root.value) return
-  scrollTarget = resolveScrollTarget(root.value, props.scrollTarget)
+  scroller = resolveScrollTarget(root.value, props.scrollTarget)
 }
 function begin(id: number, x: number, y: number, source: 'pointer' | 'touch', target: EventTarget | null) {
   if (props.disabled || props.refreshing || readTop() > 1) return

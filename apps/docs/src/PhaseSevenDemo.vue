@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { NInput } from 'naive-ui'
 import {
-  NmButton, NmCascader, NmCell, NmCollapse, NmForm, NmFormItem, NmProgress, NmRate, NmSkeleton,
+  NmButton, NmCascader, NmCell, NmCollapse, NmField, NmForm, NmFormItem, NmProgress, NmRate, NmSkeleton,
   NmSlider, NmSteps
 } from 'naive-mobile'
 import type { MobileValue } from 'naive-mobile'
@@ -35,7 +34,7 @@ const loading = ref(true)
   <div class="advanced-demo">
     <template v-if="componentId === 'form'">
       <NmForm :model="model" :rules="rules" @submit="feedback = '提交成功（演示）'" @failed="feedback = '请检查表单'">
-        <NmFormItem label="姓名" path="name"><NInput v-model:value="model.name" placeholder="输入姓名" /></NmFormItem>
+        <NmField v-model:value="model.name" path="name" label="姓名" placeholder="输入姓名" required />
         <NmFormItem label="评分" path="score"><NmRate v-model:value="model.score" label="评分" /></NmFormItem>
         <NmButton native-type="submit" type="primary" block>提交</NmButton>
       </NmForm>

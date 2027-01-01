@@ -33,7 +33,8 @@ defineExpose({
 </script>
 
 <template>
-  <NForm ref="form" class="nm-form" :model="model" :rules="rules" :disabled="disabled" label-placement="top" @submit="onSubmit">
+  <!-- novalidate: native checks would block the submit event before the rules run. -->
+  <NForm ref="form" class="nm-form" novalidate :model="model" :rules="rules" :disabled="disabled" label-placement="top" @submit="onSubmit">
     <slot />
   </NForm>
 </template>
