@@ -16,6 +16,8 @@ export function useMobileTheme() {
     '--nm-hover': theme.value.hoverColor,
     '--nm-error': theme.value.errorColor,
     '--nm-success': theme.value.successColor,
+    '--nm-info': theme.value.infoColor,
+    '--nm-warning': theme.value.warningColor,
     '--nm-radius': theme.value.borderRadius,
     '--nm-font': theme.value.fontFamily
   }))

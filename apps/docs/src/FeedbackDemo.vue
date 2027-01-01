@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import {
-  NmActionSheet, NmButton, NmCheckbox, NmDialog, NmField, NmPopup, NmToast, useToast
+  NmActionSheet, NmButton, NmCheckbox, NmDialog, NmField, NmPopup, NmToast, useNmDialog, useToast
 } from 'naive-mobile'
 import type { PopupPlacement, ToastHandle } from 'naive-mobile'
 
 defineProps<{ componentId: string; overlayTo?: HTMLElement }>()
 const toast = useToast()
+const dialog = useNmDialog()
+async function confirmRemove() {
+  const confirmed = await dialog.confirm({ title: '删除订单？', content: '删除后无法恢复' })
+  feedback.value = confirmed ? '已删除（演示）' : '已取消删除'
+}
 const popupShow = ref(false)
 const placement = ref<PopupPlacement>('bottom')
 const name = ref('')
@@ -78,6 +83,13 @@ onBeforeUnmount(() => { cancelPending?.(); loadingToast.value?.destroy() })
       <NmDialog v-model:show="dialogShow" title="保存设置" content="确认保存当前修改？" :before-confirm="beforeConfirm"
         :to="overlayTo" :lock-scroll="!overlayTo" @confirm="feedback = '设置保存成功'" @cancel="feedback = '已取消保存'" />
     </template>
+    <template v-else-if="componentId === 'dialog-provider'">
+      <p class="demo-caption">通过 useNmDialog 调用，结果由 Promise 返回</p>
+      <div class="demo-wrap">
+        <NmButton type="primary" @click="confirmRemove">确认框</NmButton>
+        <NmButton @click="dialog.alert({ title: '提示', content: '订单已提交' })">提示框</NmButton>
+      </div>
+    </template>
     <template v-else-if="componentId === 'toast'">
       <p class="demo-caption">受控组件：3 秒后关闭，也可手动关闭</p>
       <NmButton type="primary" @click="toastShow = true">显示 Toast</NmButton>
@@ -90,6 +102,8 @@ onBeforeUnmount(() => { cancelPending?.(); loadingToast.value?.destroy() })
         <NmButton @click="toast.create('这是一条普通提示')">普通提示</NmButton>
         <NmButton type="primary" @click="toast.success('保存成功')">成功提示</NmButton>
         <NmButton type="error" secondary @click="toast.error('操作失败，请重试')">错误提示</NmButton>
+        <NmButton @click="toast.info('有新版本可用')">信息提示</NmButton>
+        <NmButton @click="toast.warning('余额不足')">警告提示</NmButton>
         <NmButton @click="startLoading">开始加载</NmButton>
         <NmButton @click="finishLoading">结束加载</NmButton>
         <NmButton @click="toast.success('第一条提示', { duration: 3500 }); toast.create('第二条提示')">多条提示</NmButton>

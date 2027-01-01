@@ -95,6 +95,48 @@ const toast = useToast()
 </template>
 ```
 
+`toast` 提供 `success`、`error`、`info`、`warning`、`loading`。
+
+### 命令式对话框
+
+`useNmDialog()` 需要在 `NmDialogProvider` 后代组件的 `setup` 中调用。Provider 放在 `NmConfigProvider` 内部即可继承主题。
+
+```vue
+<!-- App.vue -->
+<script setup lang="ts">
+import { NmDialogProvider } from 'naive-mobile'
+import 'naive-mobile/style.css'
+import Page from './Page.vue'
+</script>
+
+<template>
+  <NmDialogProvider>
+    <Page />
+  </NmDialogProvider>
+</template>
+```
+
+```vue
+<!-- Page.vue -->
+<script setup lang="ts">
+import { NmButton, useNmDialog } from 'naive-mobile'
+
+const dialog = useNmDialog()
+
+async function remove() {
+  if (await dialog.confirm({ title: '删除订单？', content: '删除后无法恢复' })) {
+    await dialog.alert('已删除')
+  }
+}
+</script>
+
+<template>
+  <NmButton type="error" @click="remove">删除</NmButton>
+</template>
+```
+
+`confirm` 确认时返回 `true`，取消或关闭时返回 `false`；多个对话框依次显示。
+
 ### 在表单中校验
 
 `NmField` 设置 `path` 后参与 `NmForm` 校验，规则错误显示在输入框下方。
@@ -132,7 +174,7 @@ export default defineConfig({
 | 导航 | NavBar、TabBar、Tabs、DropdownMenu、SubmitBar |
 | 展示 | Badge、Tag、Divider、Empty、Loading、Progress、Steps、Collapse、Skeleton |
 | 表单 | Search、Field、Switch、Checkbox、CheckboxGroup、Radio、RadioGroup、Stepper、NumberKeyboard、PasswordInput、Form、FormItem、Slider、Rate |
-| 反馈 | Popup、ActionSheet、Dialog、Toast、ToastProvider、ImagePreview、NoticeBar |
+| 反馈 | Popup、ActionSheet、Dialog、DialogProvider、Toast、ToastProvider、ImagePreview、NoticeBar |
 | 高级 | Picker、DatePicker、TimePicker、Calendar、Swipe、Cascader |
 | 数据 | PullRefresh、InfiniteList、Upload、IndexBar |
 

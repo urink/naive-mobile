@@ -17,6 +17,7 @@
 pnpm install
 pnpm dev          # 启动文档站
 
+pnpm lint
 pnpm test
 pnpm typecheck
 pnpm build        # 构建组件库和文档站

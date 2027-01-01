@@ -70,7 +70,7 @@ export const components: ComponentDoc[] = [
   },
   {
     id: 'picker', name: 'Picker', chinese: '滚动选择器', group: '高级组件',
-    description: '受控多列选择器。44px 选项、滚动吸附与方向键选择，支持禁用项、空列、确认和取消。',
+    description: '受控多列滚轮选择器。选中行固定在中间，其余选项在渐变遮罩下滚动；支持方向键、禁用项、空列、确认和取消。',
     code: "const value = ref(['sh', 'standard'])\nconst columns = [\n  { label: '城市', options: [{ label: '上海', value: 'sh' }, { label: '北京', value: 'bj' }] },\n  { label: '配送', options: [{ label: '标准配送', value: 'standard' }, { label: '快速配送', value: 'express' }] }\n]\n\n<NmPicker v-model:value=\"value\" :columns=\"columns\" @confirm=\"onConfirm\" @cancel=\"onCancel\" />",
     props: [
       { name: 'value', type: '(string | number | null)[]', description: '必填，长度与 columns 一致；null 表示该列尚未选择。' },
@@ -92,13 +92,15 @@ export const components: ComponentDoc[] = [
   },
   {
     id: 'calendar', name: 'Calendar', chinese: '日历', group: '高级组件',
-    description: '单选或完整日期范围选择，支持月份切换、禁用日期和键盘导航。范围中的不可选日期不会被静默跨过。',
-    code: "const value = ref(null)\nconst month = ref('2027-01')\n\n<NmCalendar v-model:value=\"value\" v-model:month=\"month\" mode=\"range\"\n  min=\"2027-01-01\" max=\"2027-01-31\"\n  :disabled-date=\"date => date === '2027-01-15'\"\n  show-confirm @confirm=\"onConfirm\" @invalid=\"onInvalid\"\n/>",
+    description: '单选或完整日期范围选择，支持按月（可左右滑动）、按年月或平铺三种切换模式，以及禁用日期和键盘导航。范围中的不可选日期不会被静默跨过。',
+    code: "const value = ref(null)\nconst month = ref('2027-01')\n\n<NmCalendar v-model:value=\"value\" v-model:month=\"month\" mode=\"range\"\n  min=\"2027-01-01\" max=\"2027-01-31\"\n  :disabled-date=\"date => date === '2027-01-15'\"\n  show-confirm @confirm=\"onConfirm\" @invalid=\"onInvalid\"\n/>\n\n<!-- 切换模式：month（默认）、year-month、none（平铺） -->\n<NmCalendar v-model:value=\"date\" switch-mode=\"year-month\" />\n<NmCalendar v-model:value=\"date\" switch-mode=\"none\" height=\"400px\" />",
     props: [
       { name: 'value', type: 'string | [string, string] | null', description: '必填，单选为日期字符串，范围为有序双日期数组，空值为 null。' },
       { name: 'mode', type: "'single' | 'range'", default: "'single'", description: '选择模式。' },
+      { name: 'switchMode', type: "'month' | 'year-month' | 'none'", default: "'month'", description: '切换模式：按月（按钮与左右滑动）、按年和月、或平铺全部月份上下滚动。平铺会渲染范围内所有月份，请勿设置过大的 min/max。' },
+      text('height', "switchMode='none' 时滚动区域高度。", "'360px'"),
       text('month', '可选，受控展示月份 YYYY-MM；省略时组件自行管理。'),
-      text('min', '最早可选日期。', "'1900-01-01'"), text('max', '最晚可选日期。', "'2100-12-31'"),
+      text('min', '最早可选日期；平铺模式默认今天。', "'1900-01-01'"), text('max', '最晚可选日期；平铺模式默认为起始月之后第六个月的月末。', "'2100-12-31'"),
       { name: 'disabledDate', type: '(date: string) => boolean', description: '禁用特定日期，包括范围内部日期。' },
       bool('disabled', '禁止选择和翻月。'), { name: 'firstDayOfWeek', type: '0 | 1', default: '1', description: '0 为周日，1 为周一。' },
       bool('showConfirm', '显示可选的确认按钮。')
@@ -153,10 +155,24 @@ export const components: ComponentDoc[] = [
     note: '异步等待期间禁止重复确认、取消、遮罩与 Esc 关闭。父组件仍可主动修改 show；关闭/重新打开或卸载后，旧回调结果不会关闭新对话框。返回 false 时，应用负责解释阻止关闭的原因。'
   },
   {
+    id: 'dialog-provider', name: 'DialogProvider', chinese: '对话框管理', group: '反馈组件',
+    description: '用 useNmDialog 以函数方式弹出确认框和提示框，返回 Promise。多个对话框依次显示。',
+    code: "// App.vue\n<NmDialogProvider><Page /></NmDialogProvider>\n\n// Page.vue <script setup>\nimport { useNmDialog } from 'naive-mobile'\nconst dialog = useNmDialog()\n\nasync function remove() {\n  if (await dialog.confirm({ title: '删除订单？', content: '删除后无法恢复' })) {\n    await deleteOrder()\n    await dialog.alert('已删除')\n  }\n}",
+    props: [{ name: 'to', type: 'string | HTMLElement', default: 'body', description: '传送目标。' }, bool('lockScroll', '锁定页面滚动。', 'true')],
+    methods: [
+      { name: 'useNmDialog()', type: '() => DialogApi', description: '在 Provider 后代的 setup 中调用。' },
+      { name: 'confirm', type: '(options: DialogOptions | string) => Promise<boolean>', description: '确认返回 true；取消、Esc、遮罩关闭返回 false。' },
+      { name: 'alert', type: '(options: DialogOptions | string) => Promise<void>', description: '只有确认按钮。' },
+      { name: 'destroyAll', type: '() => void', description: '关闭当前和排队中的对话框，均按取消处理。' }
+    ],
+    slots: [defaultSlot],
+    note: 'DialogOptions 包含 title、content、confirmText、cancelText、closeOnClickMask、closeOnEsc、beforeConfirm。beforeConfirm 可返回 Promise，返回 false 或抛错时对话框保持打开。Provider 卸载时未完成的调用按取消处理。需放在 NmConfigProvider 内部以继承主题。'
+  },
+  {
     id: 'toast', name: 'Toast', chinese: '轻提示', group: '反馈组件',
     description: '非模态轻提示，不抢夺焦点或锁定滚动。支持受控显示、自动关闭、手动关闭与状态图标。',
     code: "const show = ref(false)\n\n<NmButton @click=\"show = true\">显示提示</NmButton>\n<NmToast v-model:show=\"show\" content=\"保存成功\" type=\"success\" :duration=\"3000\" closable />",
-    props: [bool('show', '必填，受控显示。', '—'), text('content', '必填，提示内容。'), { name: 'type', type: "'default' | 'success' | 'error' | 'loading'", default: "'default'", description: '提示类型。' }, number('duration', '非负有限毫秒数，0 表示持续展示。', '2000'), { name: 'position', type: "'top' | 'center' | 'bottom'", default: "'center'", description: '展示位置。' }, bool('closable', '显示手动关闭按钮。'), { name: 'to', type: 'string | HTMLElement', default: 'body', description: '传送目标。' }, number('zIndex', '层级。', '3000')],
+    props: [bool('show', '必填，受控显示。', '—'), text('content', '必填，提示内容。'), { name: 'type', type: "'default' | 'success' | 'error' | 'info' | 'warning' | 'loading'", default: "'default'", description: '提示类型。' }, number('duration', '非负有限毫秒数，0 表示持续展示。', '2000'), { name: 'position', type: "'top' | 'center' | 'bottom'", default: "'center'", description: '展示位置。' }, bool('closable', '显示手动关闭按钮。'), { name: 'to', type: 'string | HTMLElement', default: 'body', description: '传送目标。' }, number('zIndex', '层级。', '3000')],
     events: [{ name: 'update:show', type: '(show: boolean) => void', description: '计时结束或手动关闭时请求关闭。' }, { name: 'close', type: "(reason: 'timeout' | 'manual') => void", description: '关闭原因。' }],
     note: '错误提示使用 role=alert，其余使用 role=status；卸载、隐藏与修改 duration 会清理旧计时器。独立 loading 类型仍使用默认 2000ms，持续加载应显式设置 duration=0。'
   },
@@ -168,7 +184,7 @@ export const components: ComponentDoc[] = [
     methods: [
       { name: 'useToast()', type: '() => ToastApi', description: '在 Provider 后代的 setup 中调用；缺少 Provider 时抛出明确错误。' },
       { name: 'create', type: '(options: ToastOptions | string) => ToastHandle', description: '创建普通或指定类型提示，返回 id 和 destroy()。' },
-      { name: 'success / error', type: "(content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle", description: '成功/错误提示，默认 2000ms。' },
+      { name: 'success / error / info / warning', type: "(content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle", description: '对应类型的提示，默认 2000ms。' },
       { name: 'loading', type: "(content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle", description: '加载提示，默认持续展示。' },
       { name: 'destroyAll', type: '() => void', description: '销毁此 Provider 的全部提示及计时器。' },
       { name: 'ToastHandle.destroy', type: '() => void', description: '销毁单条提示，重复调用安全。' }
@@ -491,6 +507,7 @@ pnpm install
 pnpm dev
 
 # 验证与构建
+pnpm lint
 pnpm test
 pnpm typecheck
 pnpm build`
@@ -514,10 +531,10 @@ npm publish --access public --registry=https://registry.npmjs.org
 cd ../..
 
 # 配置 Trusted Publisher 后，后续发布先提高子包版本
-# 例如将 packages/mobile/package.json 的 version 改为 0.4.1
-# 提交版本变更，再创建完全匹配的标签
-git tag v0.4.1
-git push origin v0.4.1
+# 修改 packages/mobile/package.json 的 version，并在 CHANGELOG.md 记录变更
+# 提交后创建与版本完全匹配的标签（将 x.y.z 换成实际版本）
+git tag vx.y.z
+git push origin vx.y.z
 
 # 仅验证：Actions → Publish npm Package → Run workflow
 # 保持 dry_run=true，不会实际发布`
@@ -533,6 +550,34 @@ export const individualCode = `// 单组件路径导入（默认导出）
 import NmButton from 'naive-mobile/components/Button'
 import NmConfigProvider from 'naive-mobile/components/ConfigProvider'
 import 'naive-mobile/style.css'`
+
+export const resolverCode = `// vite.config.ts，需安装 unplugin-vue-components
+import vue from '@vitejs/plugin-vue'
+import Components from 'unplugin-vue-components/vite'
+import { NaiveMobileResolver } from 'naive-mobile/resolver'
+
+export default defineConfig({
+  plugins: [vue(), Components({ resolvers: [NaiveMobileResolver()] })]
+})`
+
+export const imperativeCode = `// App.vue
+<NmConfigProvider>
+  <NmToastProvider>
+    <NmDialogProvider>
+      <Page />
+    </NmDialogProvider>
+  </NmToastProvider>
+</NmConfigProvider>
+
+// Page.vue <script setup>
+import { useNmDialog, useToast } from 'naive-mobile'
+
+const dialog = useNmDialog()
+const toast = useToast()
+
+async function remove() {
+  if (await dialog.confirm({ title: '删除订单？' })) toast.success('已删除')
+}`
 
 export const themeCode = `import { darkTheme, NConfigProvider } from 'naive-ui'
 import { NmConfigProvider, NmCell } from 'naive-mobile'

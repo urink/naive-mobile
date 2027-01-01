@@ -22,7 +22,7 @@ export interface ActionSheetOption {
   danger?: boolean
 }
 
-export type ToastType = 'default' | 'success' | 'error' | 'loading'
+export type ToastType = 'default' | 'success' | 'error' | 'info' | 'warning' | 'loading'
 export type ToastPosition = 'top' | 'center' | 'bottom'
 export interface ToastOptions {
   content: string
@@ -38,7 +38,26 @@ export interface ToastApi {
   create: (options: ToastOptions | string) => ToastHandle
   success: (content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle
   error: (content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle
+  info: (content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle
+  warning: (content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle
   loading: (content: string, options?: Omit<ToastOptions, 'content' | 'type'>) => ToastHandle
+  destroyAll: () => void
+}
+
+export interface DialogOptions {
+  title?: string
+  content?: string
+  confirmText?: string
+  cancelText?: string
+  closeOnClickMask?: boolean
+  closeOnEsc?: boolean
+  /** Return false (or a promise of false) to keep the dialog open. */
+  beforeConfirm?: () => boolean | void | Promise<boolean | void>
+}
+export interface DialogApi {
+  /** Resolves true when confirmed, false when dismissed in any way. */
+  confirm: (options: DialogOptions | string) => Promise<boolean>
+  alert: (options: DialogOptions | string) => Promise<void>
   destroyAll: () => void
 }
 
@@ -53,6 +72,7 @@ export interface PickerColumn {
 }
 export type PickerValue = (MobileValue | null)[]
 export type CalendarMode = 'single' | 'range'
+export type CalendarSwitchMode = 'none' | 'month' | 'year-month'
 export type CalendarValue = string | [string, string] | null
 
 export type SelectionOption = PickerOption

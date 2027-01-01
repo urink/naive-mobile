@@ -5,7 +5,7 @@ const components = new Set([
   'ToastProvider', 'Picker', 'DatePicker', 'Calendar', 'Swipe', 'PullRefresh', 'InfiniteList', 'Upload',
   'CheckboxGroup', 'RadioGroup', 'Tabs', 'SwipeCell', 'ImagePreview', 'TimePicker', 'Sticky', 'IndexBar',
   'NoticeBar', 'DropdownMenu', 'FloatingButton', 'NumberKeyboard', 'PasswordInput', 'SubmitBar', 'Form', 'FormItem',
-  'Slider', 'Rate', 'Progress', 'Steps', 'Collapse', 'Skeleton', 'Cascader'
+  'Slider', 'Rate', 'Progress', 'Steps', 'Collapse', 'Skeleton', 'Cascader', 'DialogProvider'
 ])
 
 export interface NaiveMobileResolverOptions {

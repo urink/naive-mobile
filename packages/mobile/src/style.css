@@ -153,6 +153,8 @@
 .nm-toast__content { min-width: 0; overflow-wrap: anywhere; }
 .nm-toast--success > .nm-icon { color: var(--nm-success); }
 .nm-toast--error > .nm-icon { color: var(--nm-error); }
+.nm-toast--info > .nm-icon { color: var(--nm-info); }
+.nm-toast--warning > .nm-icon { color: var(--nm-warning); }
 .nm-toast--loading > .nm-icon { color: var(--nm-primary); }
 .nm-toast .nm-touch-button { margin: -12px -8px -12px 0; }
 .nm-toast-stack .nm-toast-container { position: static; transform: none; width: 100%; flex-shrink: 0; }
@@ -170,16 +172,41 @@
 .nm-picker__columns { display: flex; min-width: 0; }
 .nm-picker__column { flex: 1; min-width: 0; }
 .nm-picker__label { padding: 8px; text-align: center; color: var(--nm-muted); font-size: 12px; }
+.nm-picker__wheel { position: relative; }
 .nm-picker__list { height: 220px; padding-block: 88px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain; scrollbar-width: none; }
 .nm-picker__list::-webkit-scrollbar { display: none; }
-.nm-picker__option { display: block; width: 100%; height: 44px; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: inherit; font: inherit; scroll-snap-align: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; touch-action: manipulation; }
-.nm-picker__option[aria-selected="true"] { color: var(--nm-primary); background: color-mix(in srgb, var(--nm-primary) 9%, transparent); font-weight: 600; }
+/* Fades everything above and below the center row, using the surface color so it follows the theme. */
+.nm-picker__wheel::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  --nm-picker-fade: color-mix(in srgb, var(--nm-surface) 90%, transparent) 0%, color-mix(in srgb, var(--nm-surface) 40%, transparent) 100%;
+  background: linear-gradient(to bottom, var(--nm-picker-fade)) top / 100% 88px no-repeat,
+    linear-gradient(to top, var(--nm-picker-fade)) bottom / 100% 88px no-repeat;
+}
+.nm-picker__indicator { position: absolute; top: 88px; left: 0; right: 0; height: 44px; border-block: 1px solid var(--nm-border); pointer-events: none; }
+.nm-picker__column:first-child .nm-picker__indicator { left: 16px; }
+.nm-picker__column:last-child .nm-picker__indicator { right: 16px; }
+.nm-picker__option { display: block; width: 100%; height: 44px; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; scroll-snap-align: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; touch-action: manipulation; }
+.nm-picker__option--center { color: var(--nm-title); }
 .nm-picker__option:disabled { color: var(--nm-disabled); cursor: not-allowed; }
-.nm-picker__list:focus-visible { outline: 2px solid var(--nm-primary); outline-offset: -2px; }
+.nm-picker__list:focus-visible + .nm-picker__indicator { outline: 2px solid var(--nm-primary); }
 .nm-picker__empty { display: block; height: 44px; line-height: 44px; text-align: center; color: var(--nm-muted); font-size: 12px; }
 .nm-calendar { padding: 8px; }
 .nm-calendar__header { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin-bottom: 4px; }
 .nm-calendar__month { color: var(--nm-title); font-size: 16px; font-weight: 600; }
+.nm-calendar__header--flat { justify-content: center; }
+.nm-calendar__nav { display: flex; }
+.nm-calendar__viewport { overflow: hidden; }
+.nm-calendar__viewport--flat { position: relative; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.nm-calendar__viewport--flat::-webkit-scrollbar { display: none; }
+.nm-calendar__title { padding: 12px 0 4px; text-align: center; color: var(--nm-title); font-weight: 600; }
+.nm-calendar__body { user-select: none; }
+.nm-calendar__body--paged { touch-action: pan-y; transition: transform 0.2s ease; }
+.nm-calendar__body--dragging { transition: none; }
+.nm-calendar__body--next { animation: nm-calendar-next 0.25s ease; }
+.nm-calendar__body--previous { animation: nm-calendar-previous 0.25s ease; }
+@keyframes nm-calendar-next { from { transform: translateX(100%); } }
+@keyframes nm-calendar-previous { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .nm-calendar__body { animation: none; transition: none; } }
 .nm-calendar__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
 .nm-calendar__week [role="columnheader"] { line-height: 36px; font-size: 12px; color: var(--nm-muted); }
 .nm-calendar__day { min-width: 0; min-height: 44px; padding: 4px 0; border: 0; border-radius: var(--nm-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
@@ -243,6 +270,9 @@
 .nm-swipe-cell__actions--left { left: 0; }
 .nm-swipe-cell__actions--right { right: 0; }
 .nm-swipe-cell__actions > .nm-button.n-button { height: 100%; border-radius: 0; }
+/* Flush actions: Naive's click ripple and state borders look like a stray outline here. */
+.nm-swipe-cell__actions .n-button__border, .nm-swipe-cell__actions .n-button__state-border, .nm-swipe-cell__actions .n-base-wave { display: none; }
+.nm-swipe-cell__actions .n-button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .nm-swipe-cell__content { position: relative; background: var(--nm-surface); touch-action: pan-y; transition: transform 0.2s ease; }
 .nm-swipe-cell--dragging .nm-swipe-cell__content { transition: none; user-select: none; }
 @media (prefers-reduced-motion: reduce) { .nm-swipe-cell__content { transition: none; } }

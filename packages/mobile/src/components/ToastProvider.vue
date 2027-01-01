@@ -30,6 +30,8 @@ const api: ToastApi = {
   create,
   success: (content, options) => create({ ...options, content, type: 'success' }),
   error: (content, options) => create({ ...options, content, type: 'error' }),
+  info: (content, options) => create({ ...options, content, type: 'info' }),
+  warning: (content, options) => create({ ...options, content, type: 'warning' }),
   loading: (content, options) => create({ ...options, content, type: 'loading' }),
   destroyAll: () => { items.value = [] }
 }

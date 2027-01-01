@@ -1,6 +1,20 @@
 # 更新日志
 
-## 0.8.0
+## 0.9.0 - 2027-01-01
+
+### 新增
+- `NmCalendar` 支持左右滑动切换月份。
+- `NmCalendar` 增加 `switchMode`：`month`（默认）、`year-month`、`none`（平铺全部月份），以及平铺时的 `height`。
+- `NmDialogProvider` 与 `useNmDialog()`：以函数方式调用 `confirm`、`alert`。
+- `useToast()` 增加 `info`、`warning`，`NmToast` 支持对应类型。
+
+### 改进
+- `NmPicker`、`NmDatePicker`、`NmTimePicker` 改为滚轮样式：选中行固定在中间、用上下细线标示，其余选项在渐变遮罩下滚动。
+
+### 修复
+- `NmSwipeCell` 操作按钮点击时不再出现描边。
+
+## 0.8.0 - 2027-01-01
 
 ### 新增
 - `NmField` 增加 `path` 属性，可在 `NmForm` 中参与校验。
