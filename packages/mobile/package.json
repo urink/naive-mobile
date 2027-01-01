@@ -1,6 +1,6 @@
 {
   "name": "naive-mobile",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Naive UI themed mobile components for Vue 3",
   "keywords": ["vue", "vue3", "naive-ui", "mobile", "components", "ui"],
   "homepage": "https://github.com/urink/naive-mobile#readme",
