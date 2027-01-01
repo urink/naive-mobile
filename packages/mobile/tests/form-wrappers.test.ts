@@ -40,7 +40,48 @@ describe('Form', () => {
   })
 })
 
+describe('Field inside Form', () => {
+  it('validates on a button click even when a field is natively required', async () => {
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(NmForm, { model: { name: '' }, rules: { name: { required: true, message: '请输入姓名' } } }, {
+        default: () => [h(NmField, { path: 'name', label: '姓名', value: '', required: true }), h('button', { type: 'submit' }, '提交')]
+      })
+    }), { attachTo: document.body })
+    wrapper.get('button').element.click()
+    await vi.waitFor(() => expect(wrapper.getComponent(NmForm).emitted('failed')).toHaveLength(1))
+  })
+
+  it('shows rule errors in its own message and clears them once valid', async () => {
+    const model = reactive({ name: '' })
+    const form = ref<InstanceType<typeof NmForm>>()
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(NmForm, { ref: form, model, rules: { name: { required: true, message: '请输入姓名', trigger: 'input' } } }, {
+        default: () => h(NmField, { path: 'name', label: '姓名', hint: '真实姓名', value: model.name, 'onUpdate:value': (value: string) => { model.name = value } })
+      })
+    }))
+    expect(await form.value!.validate()).toBe(false)
+    await flushPromises()
+    const input = wrapper.get('input')
+    const message = wrapper.get('.nm-field__message')
+    expect(message.text()).toBe('请输入姓名')
+    expect(message.attributes('role')).toBe('alert')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.attributes('aria-describedby')).toBe(message.attributes('id'))
+    await input.setValue('张三')
+    await vi.waitFor(() => expect(wrapper.get('.nm-field__message').text()).toBe('真实姓名'))
+    expect(wrapper.get('input').attributes('aria-invalid')).toBeUndefined()
+  })
+})
+
 describe('Slider', () => {
+  it('names each handle', async () => {
+    const wrapper = mount(NmSlider, { props: { value: [20, 60], range: true, label: '价格' } })
+    const names = () => wrapper.findAll('[role="slider"]').map(handle => handle.attributes('aria-label'))
+    expect(names()).toEqual(['价格最小值', '价格最大值'])
+    await wrapper.setProps({ value: 30, range: false })
+    expect(names()).toEqual(['价格'])
+  })
+
   it('forwards controlled updates and shows the current range', () => {
     const wrapper = mount(NmSlider, { props: { value: [20, 60], range: true, label: '价格', showValue: true } })
     expect(wrapper.get('[role="group"]').attributes('aria-label')).toBe('价格')

@@ -281,10 +281,10 @@ export const components: ComponentDoc[] = [
     id: 'field', name: 'Field', chinese: '输入项', group: '表单组件',
     description: '可访问的标签、输入与就近错误提示。复用 Naive UI Input，支持文本、密码和多行输入。',
     code: "const name = ref('')\n\n<NmField v-model:value=\"name\" label=\"昵称\" placeholder=\"输入你的昵称\" required />\n<NmField value=\"\" label=\"手机号\" error=\"请输入有效手机号\" />",
-    props: [{ name: 'value', type: 'string', description: '必填，输入值。' }, text('label', '必填，输入标签。'), text('id', '原生输入 ID；默认自动生成 SSR 安全 ID。'), { name: 'type', type: "'text' | 'password' | 'textarea' | 'number' | 'tel'", default: "'text'", description: '输入类型。number / tel 只切换移动键盘，值仍为字符串。' }, text('placeholder', '占位提示。'), bool('disabled', '禁止输入。'), bool('readonly', '只读。'), bool('required', '显示必填标记与原生 required。'), text('error', '错误信息，优先于 hint。'), text('hint', '辅助说明。'), { name: 'inputProps', type: 'InputHTMLAttributes', description: '传递 name、autocomplete、inputmode 等原生输入属性。' }],
+    props: [{ name: 'value', type: 'string', description: '必填，输入值。' }, text('label', '必填，输入标签。'), text('id', '原生输入 ID；默认自动生成 SSR 安全 ID。'), { name: 'type', type: "'text' | 'password' | 'textarea' | 'number' | 'tel'", default: "'text'", description: '输入类型。number / tel 只切换移动键盘，值仍为字符串。' }, text('placeholder', '占位提示。'), bool('disabled', '禁止输入。'), bool('readonly', '只读。'), bool('required', '显示必填标记与原生 required。'), text('error', '错误信息，优先于 hint。'), text('hint', '辅助说明。'), { name: 'inputProps', type: 'InputHTMLAttributes', description: '传递 name、autocomplete、inputmode 等原生输入属性。' }, text('path', '在 NmForm 中的校验字段路径；规则错误显示在输入框下方。')],
     events: [valueEvent, { name: 'blur', type: '(event: FocusEvent) => void', description: '失焦时触发。' }],
     slots: [{ name: 'prefix', type: '—', description: '输入前缀。' }, { name: 'suffix', type: '—', description: '输入后缀。' }],
-    note: '组件负责呈现错误，不内置验证规则。由应用计算 error，标签自动关联输入与错误信息。'
+    note: '组件负责呈现错误，不内置验证规则。可由应用传入 error，或设置 path 交给 NmForm 校验；error 优先于规则错误。'
   },
   {
     id: 'switch', name: 'Switch', chinese: '开关', group: '表单组件',
@@ -418,12 +418,12 @@ export const components: ComponentDoc[] = [
   {
     id: 'form', name: 'Form', chinese: '表单校验', group: '表单组件',
     description: 'NmForm 与 NmFormItem 封装 Naive UI 表单校验，标签置顶，适合窄屏。',
-    code: "const model = reactive({ name: '' })\nconst rules = { name: { required: true, message: '请输入姓名' } }\n\n<NmForm :model=\"model\" :rules=\"rules\" @submit=\"save\">\n  <NmFormItem label=\"姓名\" path=\"name\"><NInput v-model:value=\"model.name\" /></NmFormItem>\n  <NmButton native-type=\"submit\" type=\"primary\" block>提交</NmButton>\n</NmForm>",
+    code: "const model = reactive({ name: '' })\nconst rules = { name: { required: true, message: '请输入姓名' } }\n\n<NmForm :model=\"model\" :rules=\"rules\" @submit=\"save\">\n  <NmField v-model:value=\"model.name\" path=\"name\" label=\"姓名\" />\n  <NmButton native-type=\"submit\" type=\"primary\" block>提交</NmButton>\n</NmForm>",
     props: [{ name: 'model', type: 'Record<string, unknown>', description: 'NmForm 必填，表单数据。' }, { name: 'rules', type: 'FormRules', description: 'Naive UI 校验规则。' }, bool('disabled', '禁用表单内的 Naive 控件。'), text('path', 'NmFormItem：校验字段路径。'), text('label', 'NmFormItem：标签。'), bool('required', 'NmFormItem：显示必填标记；默认按规则判断。')],
     events: [{ name: 'submit', type: '() => void', description: '原生提交且校验通过。' }, { name: 'failed', type: '(errors: FormValidationError[]) => void', description: '原生提交但校验未通过。' }],
     slots: [defaultSlot],
     methods: [{ name: 'validate()', type: '() => Promise<boolean>', description: '校验并返回是否通过。' }, { name: 'restoreValidation()', type: '() => void', description: '清除校验状态。' }],
-    note: 'NmFormItem 内放 Naive UI 控件或 NmSlider、NmRate。NmField 自带标签和错误提示，不要嵌套在 NmFormItem 中。'
+    note: 'NmFormItem 内放 Naive UI 控件或 NmSlider、NmRate。NmField 自带标签和错误提示，直接放在 NmForm 中并设置 path，不要嵌套在 NmFormItem 中。'
   },
   {
     id: 'slider', name: 'Slider', chinese: '滑块', group: '表单组件',
@@ -443,8 +443,8 @@ export const components: ComponentDoc[] = [
     id: 'cascader', name: 'Cascader', chinese: '级联选择', group: '高级组件',
     description: '逐级列表选择，适合省市区等层级数据，可放入 Popup。',
     code: '<NmCascader v-model:value="area" :options="options" @finish="close" />',
-    props: [{ name: 'options', type: 'CascaderOption[]', description: '必填，含 label、value、可选 disabled / children；同级 value 唯一。' }, { name: 'value', type: '(string | number)[]', description: '必填，从根到叶的路径；未选择为空数组。' }, text('placeholder', '未选层级的标签。', "'请选择'")],
-    events: [valueEvent, { name: 'change', type: '(path) => void', description: '任一层级被点击。' }, { name: 'finish', type: '(value, options: CascaderOption[]) => void', description: '选中叶子节点。' }]
+    props: [{ name: 'options', type: 'CascaderOption[]', description: '必填，含 label、value、可选 disabled / children；同级 value 唯一。' }, { name: 'value', type: '(string | number)[]', description: '必填，从根到叶的路径；未选择为空数组。' },     text('placeholder', '未选层级的标签。', "'请选择'"), { name: 'load', type: '(option, path) => Promise<CascaderOption[]>', description: '按需加载下级。无 children 且未标记 leaf 的选项点击时加载；返回空数组视为叶子。' }],
+        events: [valueEvent, { name: 'change', type: '(path) => void', description: '任一层级被点击。' }, { name: 'finish', type: '(value, options: CascaderOption[]) => void', description: '选中叶子节点。' }, { name: 'loadError', type: '(error: unknown, option: CascaderOption) => void', description: '加载下级失败，列表内提供重试。' }]
   },
   {
     id: 'progress', name: 'Progress', chinese: '进度条', group: '展示组件',

@@ -16,6 +16,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ 'update:value': [value: string]; confirm: [value: string]; cancel: [] }>()
 const bounds = computed(() => dateRange(props.min, props.max))
 const displayed = computed(() => {
+  // Read first so an invalid min/max throws even when value is null.
+  // eslint-disable-next-line @typescript-eslint/no-unused-expressions
   bounds.value
   if (props.value !== null) {
     parseDateKey(props.value)

@@ -67,6 +67,7 @@
 .nm-field .n-input, .nm-search .n-input { min-height: 44px; }
 .nm-field .n-input .n-input__input-el, .nm-search .n-input .n-input__input-el { min-height: 44px; font-size: 16px; }
 .nm-field .n-input textarea { font-size: 16px; }
+.nm-field .n-form-item { display: block; }
 .nm-search { padding: 12px 16px; background: var(--nm-surface, #fff); }
 .nm-search .n-input__suffix .nm-touch-button { margin-right: -10px; }
 .nm-search input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
@@ -307,6 +308,7 @@
 .nm-submit-bar__total { min-width: 0; margin-left: auto; text-align: end; }
 .nm-submit-bar__price { font-size: 18px; color: var(--nm-error); }
 .nm-form.n-form { padding: 8px 16px; }
+.nm-form .nm-field { padding-inline: 0; margin-bottom: 8px; }
 .nm-form-item .n-input { min-height: 44px; }
 .nm-form-item .n-input .n-input__input-el { min-height: 44px; font-size: 16px; }
 .nm-form-item .n-input textarea { font-size: 16px; }

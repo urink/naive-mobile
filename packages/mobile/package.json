@@ -1,6 +1,6 @@
 {
   "name": "naive-mobile",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Naive UI themed mobile components for Vue 3",
   "keywords": ["vue", "vue3", "naive-ui", "mobile", "components", "ui"],
   "homepage": "https://github.com/urink/naive-mobile#readme",
@@ -9,8 +9,9 @@
     "url": "git+https://github.com/urink/naive-mobile.git",
     "directory": "packages/mobile"
   },
+  "license": "MIT",
   "type": "module",
-  "files": ["dist"],
+  "files": ["dist", "CHANGELOG.md"],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,6 +22,10 @@
       "import": "./dist/index.js"
     },
     "./style.css": "./dist/style.css",
+    "./resolver": {
+      "types": "./dist/resolver.d.ts",
+      "import": "./dist/resolver.js"
+    },
     "./components/*": {
       "types": "./dist/components/*.vue.d.ts",
       "import": "./dist/components/*.vue.js"
