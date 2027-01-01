@@ -54,10 +54,12 @@ export { default as NmCollapse } from './components/Collapse.vue'
 export { default as NmSkeleton } from './components/Skeleton.vue'
 export { default as NmCascader } from './components/Cascader.vue'
 export { useToast } from './toast-context'
+export { default as NmDialogProvider } from './components/DialogProvider.vue'
+export { useNmDialog } from './dialog-context'
 export type {
   MobileValue, TabBarItem, PopupPlacement, PopupCloseReason, ActionSheetOption,
-  ToastType, ToastPosition, ToastOptions, ToastHandle, ToastApi,
-  PickerOption, PickerColumn, PickerValue, CalendarMode, CalendarValue,
+  ToastType, ToastPosition, ToastOptions, ToastHandle, ToastApi, DialogOptions, DialogApi,
+  PickerOption, PickerColumn, PickerValue, CalendarMode, CalendarSwitchMode, CalendarValue,
   MobileUploadFile, UploadRequestContext, UploadResult, UploadRequest, MobileUploadInst,
   SelectionOption, TabsItem, SwipeCellSide, DropdownMenuItem, StepsItem, CollapseItem, CascaderOption
 } from './types'

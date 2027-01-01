@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { Bell, Check, Heart, Home, Mail, Plus, Search, Settings, User } from '@lucide/vue'
 import {
   NmBadge, NmButton, NmCell, NmCellGroup, NmCheckbox, NmDivider,
-  NmConfigProvider, NmEmpty, NmField, NmIcon, NmLoading, NmNavBar, NmRadio, NmSearch,
+  NmConfigProvider, NmDialogProvider, NmEmpty, NmField, NmIcon, NmLoading, NmNavBar, NmRadio, NmSearch,
   NmStepper, NmSwitch, NmTabBar, NmTag, NmToastProvider
 } from 'naive-mobile'
 import FeedbackDemo from './FeedbackDemo.vue'
@@ -53,9 +53,11 @@ function save() {
     <template v-else-if="['picker', 'date-picker', 'calendar', 'swipe'].includes(componentId)">
       <AdvancedDemo :component-id="componentId" :overlay-to="overlayTo" />
     </template>
-    <template v-else-if="['popup', 'action-sheet', 'dialog', 'toast', 'toast-provider'].includes(componentId)">
+    <template v-else-if="['popup', 'action-sheet', 'dialog', 'dialog-provider', 'toast', 'toast-provider'].includes(componentId)">
       <NmToastProvider :to="overlayTo">
-        <FeedbackDemo :component-id="componentId" :overlay-to="overlayTo" />
+        <NmDialogProvider :to="overlayTo" :lock-scroll="!overlayTo">
+          <FeedbackDemo :component-id="componentId" :overlay-to="overlayTo" />
+        </NmDialogProvider>
       </NmToastProvider>
     </template>
     <template v-else-if="componentId === 'config-provider'">

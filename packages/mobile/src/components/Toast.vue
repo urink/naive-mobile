@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { CircleCheck, CircleX, Info, LoaderCircle, X } from '@lucide/vue'
+import { CircleCheck, CircleX, Info, LoaderCircle, TriangleAlert, X } from '@lucide/vue'
 import Icon from './Icon.vue'
 import { useMobileTheme } from '../use-mobile-theme'
 import { validateToastDuration } from '../toast-context'
@@ -23,7 +23,7 @@ const emit = defineEmits<{
 }>()
 const themeStyle = useMobileTheme()
 const mounted = ref(false)
-const icon = computed(() => ({ default: Info, success: CircleCheck, error: CircleX, loading: LoaderCircle })[props.type])
+const icon = computed(() => ({ default: Info, success: CircleCheck, error: CircleX, info: Info, warning: TriangleAlert, loading: LoaderCircle })[props.type])
 let timer: ReturnType<typeof setTimeout> | undefined
 let closing = false
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import Button from './Button.vue'
 import { useMobileTheme } from '../use-mobile-theme'
 import type { PickerColumn, PickerValue } from '../types'
@@ -24,6 +24,8 @@ const themeStyle = useMobileTheme()
 const root = ref<HTMLElement>()
 const timers = new Map<number, ReturnType<typeof setTimeout>>()
 const userScrolling = new Set<number>()
+// Index under the fixed center band, per column; follows the scroll position before the value commits.
+const centered = reactive<Record<number, number>>({})
 const selections = computed(() => {
   if (props.value.length !== props.columns.length) throw new Error('[NmPicker] value length must match columns')
   return props.columns.map((column, index) => {
@@ -50,11 +52,18 @@ function clearTimers() {
   timers.clear()
   userScrolling.clear()
 }
-function syncPositions() {
+function syncPositions(animate = false) {
   userScrolling.clear()
+  const smooth = animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   root.value?.querySelectorAll<HTMLElement>('.nm-picker__list').forEach((element, index) => {
     const selected = selections.value[index] ?? -1
-    if (selected >= 0) element.scrollTop = selected * 44
+    if (selected < 0) return
+    // A hidden list cannot animate (and fires no scroll events), so jump there.
+    if (smooth && element.clientHeight && element.scrollTo) element.scrollTo({ top: selected * 44, behavior: 'smooth' })
+    else {
+      element.scrollTop = selected * 44
+      centered[index] = selected
+    }
   })
 }
 function select(columnIndex: number, optionIndex: number) {
@@ -64,7 +73,7 @@ function select(columnIndex: number, optionIndex: number) {
   next[columnIndex] = option.value
   emit('update:value', next)
   emit('change', next, columnIndex)
-  nextTick(syncPositions)
+  nextTick(() => syncPositions(true))
 }
 function nearestEnabled(columnIndex: number, index: number): number {
   const options = props.columns[columnIndex]?.options ?? []
@@ -76,8 +85,11 @@ function nearestEnabled(columnIndex: number, index: number): number {
   return -1
 }
 function onScroll(columnIndex: number, event: Event) {
-  if (props.disabled || !userScrolling.has(columnIndex) || !(event.target instanceof HTMLElement)) return
+  if (!(event.target instanceof HTMLElement)) return
   const element = event.target
+  const count = props.columns[columnIndex]?.options.length ?? 0
+  centered[columnIndex] = Math.min(count - 1, Math.max(0, Math.round(element.scrollTop / 44)))
+  if (props.disabled || !userScrolling.has(columnIndex)) return
   const previous = timers.get(columnIndex)
   if (previous !== undefined) clearTimeout(previous)
   timers.set(columnIndex, setTimeout(() => {
@@ -86,7 +98,7 @@ function onScroll(columnIndex: number, event: Event) {
     const options = props.columns[columnIndex]?.options ?? []
     const index = nearestEnabled(columnIndex, Math.min(options.length - 1, Math.max(0, Math.round(element.scrollTop / 44))))
     if (index >= 0) select(columnIndex, index)
-    nextTick(syncPositions)
+    nextTick(() => syncPositions(true))
   }, 120))
 }
 function onKeydown(columnIndex: number, event: KeyboardEvent) {
@@ -104,9 +116,9 @@ function onKeydown(columnIndex: number, event: KeyboardEvent) {
 }
 watch([() => props.columns, () => props.value], () => {
   clearTimers()
-  nextTick(syncPositions)
+  nextTick(() => syncPositions(true))
 }, { deep: true, flush: 'post' })
-onMounted(syncPositions)
+onMounted(() => syncPositions())
 onBeforeUnmount(clearTimers)
 </script>
 
@@ -120,15 +132,19 @@ onBeforeUnmount(clearTimers)
     <div class="nm-picker__columns">
       <div v-for="(column, columnIndex) in columns" :key="columnIndex" class="nm-picker__column">
         <div class="nm-picker__label">{{ column.label }}</div>
-        <div class="nm-picker__list" role="listbox" :aria-label="column.label" :aria-disabled="disabled ? 'true' : undefined"
-          :tabindex="disabled ? -1 : 0" @keydown="onKeydown(columnIndex, $event)"
-          @pointerdown="userScrolling.add(columnIndex)" @wheel="userScrolling.add(columnIndex)" @scroll="onScroll(columnIndex, $event)">
-          <button v-for="(option, index) in column.options" :key="`${typeof option.value}:${option.value}`"
-            type="button" tabindex="-1" role="option" class="nm-picker__option" :aria-label="option.label"
-            :aria-selected="selections[columnIndex] === index" :disabled="disabled || option.disabled" @click="select(columnIndex, index)">
-            <slot name="option" :option="option" :index="index" :column-index="columnIndex">{{ option.label }}</slot>
-          </button>
-          <span v-if="!column.options.length" class="nm-picker__empty">暂无选项</span>
+        <div class="nm-picker__wheel">
+          <div class="nm-picker__list" role="listbox" :aria-label="column.label" :aria-disabled="disabled ? 'true' : undefined"
+            :tabindex="disabled ? -1 : 0" @keydown="onKeydown(columnIndex, $event)"
+            @pointerdown="userScrolling.add(columnIndex)" @wheel="userScrolling.add(columnIndex)" @scroll="onScroll(columnIndex, $event)">
+            <button v-for="(option, index) in column.options" :key="`${typeof option.value}:${option.value}`"
+              type="button" tabindex="-1" role="option" class="nm-picker__option"
+              :class="{ 'nm-picker__option--center': (centered[columnIndex] ?? selections[columnIndex]) === index }" :aria-label="option.label"
+              :aria-selected="selections[columnIndex] === index" :disabled="disabled || option.disabled" @click="select(columnIndex, index)">
+              <slot name="option" :option="option" :index="index" :column-index="columnIndex">{{ option.label }}</slot>
+            </button>
+            <span v-if="!column.options.length" class="nm-picker__empty">暂无选项</span>
+          </div>
+          <div class="nm-picker__indicator" aria-hidden="true" />
         </div>
       </div>
     </div>

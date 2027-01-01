@@ -15,6 +15,8 @@ const columns: PickerColumn[] = [
 const date = ref<string | null>('2024-02-29')
 const savedDate = ref<string | null>('2024-02-29')
 const dateShow = ref(false)
+const switchMode = ref<'month' | 'year-month' | 'none'>('month')
+const switchModes = [{ value: 'month', label: '按月' }, { value: 'year-month', label: '按年月' }, { value: 'none', label: '平铺' }] as const
 const calendarValue = ref<CalendarValue>('2026-12-31')
 const rangeValue = ref<CalendarValue>(null)
 const month = ref('2026-12')
@@ -80,7 +82,11 @@ function formatCalendar(value: CalendarValue) {
     </template>
     <template v-else-if="componentId === 'calendar'">
       <p class="demo-caption">单选：2026-12-01 至 2027-03-31</p>
-      <NmCalendar v-model:value="calendarValue" v-model:month="month" min="2026-12-01" max="2027-03-31" />
+      <div class="demo-wrap">
+        <NmButton v-for="item in switchModes" :key="item.value" :type="switchMode === item.value ? 'primary' : 'default'"
+          :aria-pressed="switchMode === item.value" @click="switchMode = item.value">{{ item.label }}</NmButton>
+      </div>
+      <NmCalendar v-model:value="calendarValue" v-model:month="month" :switch-mode="switchMode" min="2026-12-01" max="2027-03-31" />
       <p class="demo-caption">已选择：{{ formatCalendar(calendarValue) }}</p>
       <p class="demo-caption">范围选择：1 月 15 日不可选</p>
       <NmCalendar v-model:value="rangeValue" v-model:month="rangeMonth" mode="range" min="2027-01-01" max="2027-01-31"

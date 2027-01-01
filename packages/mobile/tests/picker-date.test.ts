@@ -1,4 +1,4 @@
-import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import NmPicker from '../src/components/Picker.vue'
 import NmDatePicker from '../src/components/DatePicker.vue'
@@ -46,6 +46,31 @@ describe('Picker', () => {
     await wrapper.get('button[data-action="confirm"]').trigger('click')
     expect(wrapper.emitted('confirm')).toEqual([[['sh', 2]]])
     expect(wrapper.emitted('update:value')).toBeUndefined()
+  })
+
+  it('keeps the highlight at the center while the options scroll past', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(NmPicker, { props: { columns, value: ['sh', 1] } })
+    const list = wrapper.get('[role="listbox"][aria-label="城市"]')
+    const center = () => list.findAll('.nm-picker__option--center').map(item => item.text())
+    expect(center()).toEqual(['上海'])
+    await list.trigger('wheel')
+    list.element.scrollTop = 40
+    await list.trigger('scroll')
+    expect(center()).toEqual(['北京'])
+    expect(wrapper.emitted('update:value')).toBeUndefined()
+  })
+
+  it('rolls to a newly selected value instead of jumping', async () => {
+    const scrollTo = vi.fn()
+    HTMLElement.prototype.scrollTo = scrollTo
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(220)
+    const wrapper = mount(NmPicker, { props: { columns, value: ['sh', 1] } })
+    expect(scrollTo).not.toHaveBeenCalled()
+    await wrapper.setProps({ value: ['bj', 1] })
+    await flushPromises()
+    expect(scrollTo).toHaveBeenCalledWith({ top: 44, behavior: 'smooth' })
+    delete (HTMLElement.prototype as Partial<HTMLElement>).scrollTo
   })
 
   it('commits a user scroll only after settling and clears pending timers on unmount', async () => {
